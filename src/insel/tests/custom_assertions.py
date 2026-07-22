@@ -1,8 +1,26 @@
 import unittest
 import math
+from typing import Optional, Union, cast
+
+from insel.model import Row, Table
 
 
 class CustomAssertions(unittest.TestCase):
+    def assertAlmostEqual(  # type: ignore[override]
+        self,
+        first: Union[float, Row, Table],
+        second: float,
+        places: Optional[int] = None,
+        msg: object = None,
+        delta: Optional[float] = None,
+    ) -> None:
+        """Accepts the block/template result type directly instead of forcing
+        callers to cast every insel.block(...)/insel.template(...) result to float."""
+        if delta is not None:
+            super().assertAlmostEqual(cast(float, first), second, msg=msg, delta=delta)
+        else:
+            super().assertAlmostEqual(cast(float, first), second, places=places, msg=msg)
+
     def assertNaN(self, x):
         self.assertTrue(math.isnan(x), f'{x} should be NaN')
 
