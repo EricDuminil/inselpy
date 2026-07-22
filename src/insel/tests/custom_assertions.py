@@ -16,6 +16,7 @@ class CustomAssertions(unittest.TestCase):
     ) -> None:
         """Accepts the block/template result type directly instead of forcing
         callers to cast every insel.block(...)/insel.template(...) result to float."""
+        # TODO: Check that first is indeed a float?
         if delta is not None:
             super().assertAlmostEqual(cast(float, first), second, msg=msg, delta=delta)
         else:
