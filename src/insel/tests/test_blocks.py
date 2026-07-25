@@ -568,7 +568,7 @@ class TestBlock(CustomAssertions):
 
     def test_infinity(self):
         self.assertTrue(math.isinf(insel.block("infinity")))
-        self.assertAlmostEqual(float("+inf"), insel.block("infinity"))
+        self.assertAlmostEqual(insel.block("infinity"), float("+inf"))
 
     def test_now(self):
         year, month, day, hour, minute, second = insel.block("NOW", outputs=6)
@@ -590,11 +590,11 @@ class TestBlock(CustomAssertions):
         """
         Julian day number is used for many astronomical calculations.
         """
-        self.assertAlmostEqual(1_721_424, insel.block("julian", 1, 1, 1))
-        self.assertAlmostEqual(2_415_021, insel.block("julian", 1900, 1, 1))
-        self.assertAlmostEqual(2_451_545, insel.block("julian", 2000, 1, 1))
-        self.assertAlmostEqual(2_459_694, insel.block("julian", 2022, 4, 24))
-        self.assertAlmostEqual(2_488_069, insel.block("julian", 2099, 12, 31))
+        self.assertAlmostEqual(insel.block("julian", 1, 1, 1), 1_721_424)
+        self.assertAlmostEqual(insel.block("julian", 1900, 1, 1), 2_415_021)
+        self.assertAlmostEqual(insel.block("julian", 2000, 1, 1), 2_451_545)
+        self.assertAlmostEqual(insel.block("julian", 2022, 4, 24), 2_459_694)
+        self.assertAlmostEqual(insel.block("julian", 2099, 12, 31), 2_488_069)
 
     def test_gregorian_date(self):
         self.compareLists(insel.block("gregor", 2_415_021, outputs=3), [1900, 1, 1])
@@ -603,10 +603,10 @@ class TestBlock(CustomAssertions):
         self.compareLists(insel.block("gregor", 2_488_069, outputs=3), [2099, 12, 31])
 
     def test_weighted_average(self):
-        self.assertAlmostEqual(65, insel.block("avew", 50, 80, parameters=[1, 1]))
-        self.assertAlmostEqual(62, insel.block("avew", 80, 50, parameters=[4, 6]))
-        self.assertAlmostEqual(10, insel.block("avew", 0, 10, parameters=[0, 1]))
-        self.assertAlmostEqual(10, insel.block("avew", 10, 0, parameters=[1, 0]))
+        self.assertAlmostEqual(insel.block("avew", 50, 80, parameters=[1, 1]), 65)
+        self.assertAlmostEqual(insel.block("avew", 80, 50, parameters=[4, 6]), 62)
+        self.assertAlmostEqual(insel.block("avew", 0, 10, parameters=[0, 1]), 10)
+        self.assertAlmostEqual(insel.block("avew", 10, 0, parameters=[1, 0]), 10)
         self.assertRaisesRegex(
             InselError,
             "Invalid parameter",
@@ -618,18 +618,18 @@ class TestBlock(CustomAssertions):
         )
 
     def test_min(self):
-        self.assertAlmostEqual(1, insel.block("min", 1))
-        self.assertAlmostEqual(-1, insel.block("min", -1, 1))
-        self.assertAlmostEqual(1, insel.block("min", 1, math.inf))
-        self.assertAlmostEqual(0, insel.block("min", 0, 1, 1000, 0.1))
+        self.assertAlmostEqual(insel.block("min", 1), 1)
+        self.assertAlmostEqual(insel.block("min", -1, 1), -1)
+        self.assertAlmostEqual(insel.block("min", 1, math.inf), 1)
+        self.assertAlmostEqual(insel.block("min", 0, 1, 1000, 0.1), 0)
         self.assertInf(insel.block("min", -math.inf, 1))
         self.assertNaN(insel.block("min", math.nan, 1, -1))
 
     def test_max(self):
-        self.assertAlmostEqual(1, insel.block("max", 1))
-        self.assertAlmostEqual(1, insel.block("max", -1, 1))
-        self.assertAlmostEqual(1, insel.block("max", 1, -math.inf))
-        self.assertAlmostEqual(1000, insel.block("max", 0, 1, 1000, 0.1))
+        self.assertAlmostEqual(insel.block("max", 1), 1)
+        self.assertAlmostEqual(insel.block("max", -1, 1), 1)
+        self.assertAlmostEqual(insel.block("max", 1, -math.inf), 1)
+        self.assertAlmostEqual(insel.block("max", 0, 1, 1000, 0.1), 1000)
         self.assertInf(insel.block("max", math.inf, 1))
         self.assertNaN(insel.block("max", math.nan, 1, -1))
 
