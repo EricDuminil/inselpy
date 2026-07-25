@@ -47,8 +47,8 @@ class TestTemplatesWithConstants(CustomAssertions):
         for exponent in [-300, -50, 50, 300]:
             x = pi * 10**exponent
             self.assertAlmostEqual(
-                x,
                 insel.template("constants/one_constant.insel", x=x),
+                x,
                 delta=x / 10**15,
             )
 
@@ -81,12 +81,12 @@ class TestTemplatesWithConstants(CustomAssertions):
 
     def test_ignore_units_in_defcon(self):
         self.assertAlmostEqual(
-            123 + 123.456 + 48.7 + 456.789,
             insel.template("constants/ignore_units_in_defcon.vseit"),
+            123 + 123.456 + 48.7 + 456.789,
         )
         self.assertAlmostEqual(
-            123 + 123.456 + 48.7 + 12,
             insel.template("constants/ignore_units_in_defcon.vseit", Energy=12),
+            123 + 123.456 + 48.7 + 12,
         )
 
     def test_example_vseit(self):
