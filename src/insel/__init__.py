@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from pathlib import Path
 
 from .existing_model import ExistingModel
@@ -15,9 +16,7 @@ from .template import Template
 __version__ = "0.1.5"
 
 
-def block(
-    name: str, *inputs: float, parameters: list[Parameter] = [], outputs: int = 1
-):
+def block(name: str, *inputs: float, parameters: Sequence[Parameter] = [], outputs: int = 1):
     """
     Returns the output of INSEL block *name*, with the given inputs and parameters.
     One output is returned by default, but more can be returned if desired.

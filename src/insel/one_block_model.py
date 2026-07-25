@@ -1,6 +1,8 @@
 import math
-from .temporary_model import TemporaryModel
+from collections.abc import Sequence
+
 from .insel import Parameter
+from .temporary_model import TemporaryModel
 
 
 class OneBlockModel(TemporaryModel):
@@ -13,13 +15,12 @@ class OneBlockModel(TemporaryModel):
 
     By default, only one output is shown.
     """
-    def __init__(self, name: str = '', inputs: list[float] = [],
-                 parameters: list[Parameter] = [], outputs: int = 1):
+
+    def __init__(self, name: str = "", inputs: Sequence[float] = [], parameters: Sequence[Parameter] = [], outputs: int = 1):
         super().__init__()
         self.name = name
-        self.parameters: list[str] = [f"'{p}'" if isinstance(p, str)
-                                      else str(p) for p in parameters]
-        self.inputs: list[float] = inputs
+        self.parameters: Sequence[str] = [f"'{p}'" if isinstance(p, str) else str(p) for p in parameters]
+        self.inputs: Sequence[float] = inputs
         self.n_in: int = len(inputs)
         self.n_out: int = outputs
 
@@ -51,7 +52,7 @@ class OneBlockModel(TemporaryModel):
         if self.parameters:
             lines.append(f"p {block_id} {' '.join(self.parameters)}")
 
-        screen_inputs = ' '.join(f"{block_id}.{i + 1}" for i in range(self.n_out))
+        screen_inputs = " ".join(f"{block_id}.{i + 1}" for i in range(self.n_out))
         lines.append(f"s {screen_id} SCREEN {screen_inputs}")
         lines.append(f"p {screen_id} '({self.n_out}E25.16E3)'")
 
