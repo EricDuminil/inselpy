@@ -1,7 +1,7 @@
 import re
 import tempfile
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 from .insel import Insel
 from .temporary_model import TemporaryModel
@@ -50,7 +50,7 @@ class Template(TemporaryModel):
         else:
             self.template_path: Path = template_path.with_suffix(".insel")
         self.name: str = self.template_path.stem
-        self.parameters: Dict[str, Any] = self.add_defaults_to(parameters)
+        self.parameters: dict[str, Any] = self.add_defaults_to(parameters)
         if run_in_templates_folder:
             self.temp_dir = self.template_full_path().parent
         else:

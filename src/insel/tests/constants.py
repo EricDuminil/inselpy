@@ -3,14 +3,13 @@ import contextlib
 import logging
 import os
 from pathlib import Path
-from typing import List
 import insel
 
 logging.basicConfig(level=logging.ERROR)
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 IS_WINDOWS = platform.system().lower() == 'windows'
-STUTTGART = [48.77, 9.18, 1]  # type: List[insel.Parameter]
+STUTTGART = [48.77, 9.18, 1]
 IMPORTANT_BLOCKS = ['MUL', 'PI', 'PVI', 'MPP', 'DO', 'CLOCK']
 
 

@@ -3,7 +3,6 @@ import re
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Union
 
 from .insel import Insel
 from .model import Row, Table
@@ -33,7 +32,7 @@ class Plot(Template):
         super().__init__(template_path, **parameters)
         self.gnuplot_path = self.template_full_path().with_suffix(EXT)
 
-    def run(self) -> Union[float, Row, Table]:
+    def run(self) -> float | Row | Table:
         result = super().run()
         self._plot()
         return result

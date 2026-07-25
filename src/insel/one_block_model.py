@@ -1,5 +1,4 @@
 import math
-from typing import List, Sequence
 from .temporary_model import TemporaryModel
 from .insel import Parameter
 
@@ -14,13 +13,13 @@ class OneBlockModel(TemporaryModel):
 
     By default, only one output is shown.
     """
-    def __init__(self, name: str = '', inputs: Sequence[float] = [],
-                 parameters: List[Parameter] = [], outputs: int = 1):
+    def __init__(self, name: str = '', inputs: list[float] = [],
+                 parameters: list[Parameter] = [], outputs: int = 1):
         super().__init__()
         self.name = name
-        self.parameters: List[str] = [f"'{p}'" if isinstance(p, str)
+        self.parameters: list[str] = [f"'{p}'" if isinstance(p, str)
                                       else str(p) for p in parameters]
-        self.inputs: Sequence[float] = inputs
+        self.inputs: list[float] = inputs
         self.n_in: int = len(inputs)
         self.n_out: int = outputs
 
@@ -28,8 +27,8 @@ class OneBlockModel(TemporaryModel):
         return self.name
 
     def content(self) -> str:
-        lines: List[str] = []
-        input_ids: List[str] = []
+        lines: list[str] = []
+        input_ids: list[str] = []
         block_id: int = self.n_in + 1
         screen_id: int = self.n_in + 2
 
