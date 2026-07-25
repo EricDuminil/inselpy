@@ -6,3 +6,4 @@
 .hypothesis
 *.egg-info
 dist
+uv.lock
