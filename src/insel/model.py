@@ -1,13 +1,12 @@
 import logging
 import subprocess
 from pathlib import Path
-from typing import List, Optional, Union
 
 from .insel import Insel
 from .insel_error import InselError
 
-Row = List[float]
-Table = List[Union[float, Row]]
+Row = list[float]
+Table = list[float | Row]
 
 
 class Model(object):
@@ -17,14 +16,14 @@ class Model(object):
     read from a file, or modified from a template."""
 
     def __init__(self) -> None:
-        self.warnings: List[str] = []
+        self.warnings: list[str] = []
         Insel.last_raw_output = None
         Insel.last_warnings = self.warnings
-        self.timeout: Optional[int] = None
+        self.timeout: int | None = None
         self.path: Path
         self.name: str
 
-    def run(self) -> Union[float, Row, Table]:
+    def run(self) -> float | Row | Table:
         raw = self.raw_results()
         Insel.last_raw_output = raw
         problem: str
@@ -40,7 +39,7 @@ class Model(object):
                 if Insel.ignore_pattern.match(line):
                     continue
                 if line:
-                    values: Optional[Union[float, List[float]]] = self.parse_line(line)
+                    values: float | Row | None = self.parse_line(line)
                     if values is not None:
                         table.append(values)
             return self.extract(table)
@@ -48,7 +47,7 @@ class Model(object):
             line = "#" * 30
             raise InselError(f"Problem with INSEL\n{line}\n{raw}\n{line}\n")
 
-    def parse_line(self, line: str) -> Optional[Union[Row, float]]:
+    def parse_line(self, line: str) -> float | Row | None:
         if Insel.warning_pattern.search(line):
             return None
         else:
@@ -58,7 +57,7 @@ class Model(object):
             else:
                 return values
 
-    def extract(self, table: Table) -> Union[float, Row, Table]:
+    def extract(self, table: Table) -> float | Row | Table:
         if len(table) == 1:
             return table[0]
         else:
@@ -67,5 +66,7 @@ class Model(object):
     def raw_results(self) -> str:
         Insel.calls += 1
         return subprocess.check_output(
-            [Insel.command, self.path], shell=False, timeout=self.timeout
+            [Insel.command, self.path],
+            shell=False,
+            timeout=self.timeout,
         ).decode(errors="replace")

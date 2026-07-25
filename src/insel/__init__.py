@@ -1,5 +1,4 @@
 from pathlib import Path
-from typing import List
 
 from .existing_model import ExistingModel
 
@@ -17,7 +16,7 @@ __version__ = "0.1.5"
 
 
 def block(
-    name: str, *inputs: float, parameters: List[Parameter] = [], outputs: int = 1
+    name: str, *inputs: float, parameters: list[Parameter] = [], outputs: int = 1
 ):
     """
     Returns the output of INSEL block *name*, with the given inputs and parameters.

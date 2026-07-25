@@ -3,14 +3,13 @@ import platform
 import re
 import shutil
 from pathlib import Path
-from typing import List, Optional, Union
 
 # Models can return:
 #  1
 #  [1]
 #  [[1,2],[3,4]]
 #  [1,[2,3],4]
-Parameter = Union[float, str]
+Parameter = float | str
 
 # logging.basicConfig(level=logging.WARNING)
 
@@ -47,5 +46,5 @@ class Insel(object):
     warning_pattern = re.compile(r"^[EFW]\d{5}.*?$", re.M)
     ignore_pattern = re.compile(r"^Writing parameters to file|Another example of ignored line", re.I)
     # Contains warnings during last execution. Might be convenient for testing. Not thread-safe!
-    last_warnings: List[str] = []
-    last_raw_output: Optional[str] = None
+    last_warnings: list[str] = []
+    last_raw_output: str | None = None
