@@ -1,0 +1,37 @@
+% Daily global irradiance from GENGD2 (Gordon/Reddy model, i.e. GENKTD)
+% for 30 years (1990-2019), together with the monthly mean it was generated from.
+% Used to check the day-to-day autocorrelation of the generated series.
+% Output: year, month, monthly mean G, daily mean G
+b 1 MTM2  2.2
+p 1
+    '$location || Berlin $'
+b 2 CLOCK
+p 2
+                 1990
+                    1
+                    1
+                    0
+                    0
+                    0
+                 2020
+                    1
+                    1
+                    0
+                    0
+                    0
+                    1
+    'd'
+b 3 GENGD2  1.1 2.1 2.2 2.3
+p 3
+                    0     % Gordon/Reddy model
+      $latitude || 52.47 $
+     $longitude || 13.3 $
+      $timezone || 1 $
+                    1     % Variance factor
+      $csigma || 0 $      % Year-to-year variability
+          $rho1 || 0.3 $
+          $rho2 || 0.171 $
+          $seed || 1002 $
+b 4 SCREEN  2.1 2.2 1.1 3.1
+p 4
+    '*'
