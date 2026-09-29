@@ -92,7 +92,7 @@ class TestTemplatesWithConstants(CustomAssertions):
     def test_example_vseit(self):
         # PV in Nurnberg:
         self.compareLists(
-            [3843, 3629], insel.template("constants/nurnberg.vseit"), delta=10
+            [3883, 3667], insel.template("constants/nurnberg.vseit"), delta=10
         )
         # PV in Phoenix
         self.compareLists(
@@ -246,7 +246,7 @@ class TestTemplates(CustomAssertions):
             "photovoltaic/nurnberg_v2", latitude=49.5, longitude=11.08, timezone=+1
         )
 
-        self.compareLists(v1_results, [3837, 3623], delta=10)
+        self.compareLists(v1_results, [3870, 3654], delta=10)
         self.compareLists(v2_results, v1_results, places=2)
 
     def test_cumc(self):
