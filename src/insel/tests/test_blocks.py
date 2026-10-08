@@ -330,8 +330,14 @@ class TestBlock(CustomAssertions):
     def test_sqrt(self):
         self.assertAlmostEqual(insel.block("sqrt", 2), 2**0.5, places=DOUBLE_PRECISION)
         self.assertEqual(
-            repr(insel.block("sqrt", 9, 16, 25, outputs=3)), "[3.0, 4.0, 5.0]"
+            repr(insel.block("sqrt", 0, 9, 16, 25, outputs=4)), "[0.0, 3.0, 4.0, 5.0]"
         )
+        self.assertAlmostEqual(insel.block("sqrt", 2), 2**0.5, places=DOUBLE_PRECISION)
+
+        self.assertNaN(insel.block("sqrt", -1))
+        warnings = Insel.last_warnings
+        self.assertTrue(len(warnings) >= 1, "A warning should be shown")
+        self.assertTrue("Negative input value" in str(warnings))
 
     def test_abs(self):
         self.assertAlmostEqual(insel.block("abs", 1.23), 1.23, places=DOUBLE_PRECISION)
