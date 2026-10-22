@@ -2,7 +2,6 @@
 
 # Try to list every symbol of every libInsel*.so, and look for name conflicts
 # Reason : TRANS was defined twice (inselBS and inselEM), which caused random SIGSEGV
-# NOTE: os0txt is defined twice : either for Java or console
 
 import subprocess
 from collections import defaultdict
