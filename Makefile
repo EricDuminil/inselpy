@@ -13,6 +13,9 @@ tests_installed_package: ## Tests the installed insel package
 coverage: ## Check tests coverage
 	ruby misc/check_block_coverage.rb
 
+--update_gengt_tests: ## Update GENGT tests, e.g. after modifiying MTM or GENGT
+	insel src/insel/tests/templates/weather/recreate_gengt_dat.insel
+
 clean: ## Remove pyc and pycache
 	find . -type f -name '*.py[co]' -delete -o -type d -name __pycache__ -delete
 	rm -f dist/*.tar.gz
