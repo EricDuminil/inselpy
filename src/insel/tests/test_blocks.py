@@ -466,10 +466,12 @@ class TestBlock(CustomAssertions):
         # ~28W/m² in december in Strasbourg
         self.assertAlmostEqual(december[0], 28, places=0)
         july = insel.block("mtm2", 7, parameters=["Stuttgart"], outputs=9)
-        # 19° in july in Stuttgart
-        self.assertAlmostEqual(july[2], 19, places=0)
-        # ~230W/m² in july in Stuttgart
-        self.assertAlmostEqual(july[0], 230, places=-1)
+        # ~21° in july in Stuttgart (HOSTRADA, 2006-2025)
+        self.assertAlmostEqual(july[2], 21, places=0)
+        # ~240W/m² in july in Stuttgart
+        self.assertAlmostEqual(july[0], 240, places=-1)
+        # HOSTRADA has wind data, the legacy database had none
+        self.assertAlmostEqual(july[1], 2.5, places=1)
 
     def test_mtm_with_unknown_location(self):
         self.assertRaisesRegex(
@@ -497,8 +499,8 @@ class TestBlock(CustomAssertions):
         )
         self.assertTrue("MTMLALO is deprecated" in str(warnings))
 
-        # ~225W/m² in june in Stuttgart
-        self.assertEqual(insel.block("MTMLALO2", 6, parameters=STUTTGART), 225)
+        # ~245W/m² in june in Stuttgart (HOSTRADA, 2006-2025)
+        self.assertEqual(insel.block("MTMLALO2", 6, parameters=STUTTGART), 245)
         self.assertEqual(Insel.last_warnings, [], "No problem with correct convention")
 
     def test_moonae(self):
