@@ -488,6 +488,9 @@ class TestBlock(CustomAssertions):
         warnings = Insel.last_warnings
         self.assertTrue(len(warnings) >= 1, "A warning should be shown")
         self.assertTrue("Block 00002: Invalid input" in str(warnings))
+        # NaN used to crash INSEL
+        insel.block("MTM2", math.nan, parameters=["Tokyo"])
+        self.assertTrue("Block 00002: Invalid input" in str(Insel.last_warnings))
 
     def test_mtm_missing_data_is_nan(self):
         # The legacy database has no wind data
