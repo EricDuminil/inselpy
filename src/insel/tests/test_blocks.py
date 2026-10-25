@@ -521,7 +521,7 @@ class TestBlock(CustomAssertions):
         self.assertNotNaN(insel.block("mtm2", 7, parameters=["Garmisch-Partenkirchen"]))
 
     def test_mtmlalo(self):
-        insel.block("MTMLALO", 5, parameters=STUTTGART)
+        insel.block("MTMLALO", 5, parameters=STUTTGART[:2])
         warnings = Insel.last_warnings
         self.assertRegex(Insel.last_raw_output, "0 errors?, 1 warnings?")
         self.assertTrue(len(warnings) >= 1, "A warning should be shown")
@@ -531,8 +531,11 @@ class TestBlock(CustomAssertions):
         self.assertTrue("MTMLALO is deprecated" in str(warnings))
 
         # ~245W/m² in june in Stuttgart (HOSTRADA, 2006-2025)
-        self.assertEqual(insel.block("MTMLALO2", 6, parameters=STUTTGART), 245)
+        self.assertEqual(insel.block("MTMLALO2", 6, parameters=STUTTGART[:2]), 245)
         self.assertEqual(Insel.last_warnings, [], "No problem with correct convention")
+
+        # Latitude and longitude only, no time zone
+        self.assertRaisesRegex(InselError, "Too many parameters", insel.block, "MTMLALO2", 6, parameters=STUTTGART)
 
     def test_moonae(self):
         # Tested with Stellarium
