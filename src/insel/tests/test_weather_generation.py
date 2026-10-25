@@ -231,7 +231,7 @@ class TestGengtPhysicalBounds(CustomAssertions):
         self.assertEqual(len(table), 8760)
         for hour, (month, g, t, rh, elevation, t_month) in enumerate(table):
             where = f"{site.location}, hour {hour}"
-            for x in (g, t, rh):
+            for x in (g, t):
                 self.assertNotNaN(x)
             self.assertGreaterEqual(g, 0, where)
             if elevation < -1:
@@ -240,8 +240,10 @@ class TestGengtPhysicalBounds(CustomAssertions):
             # 1° tolerance for different solar position algorithms.
             max_g = KTH_MAX * G0_MAX * max(0, math.sin(math.radians(elevation + 1)))
             self.assertLessEqual(g, max_g, where)
-            self.assertGreaterEqual(rh, 0, where)
-            self.assertLessEqual(rh, 1, where)
+            # Some MTM locations (e.g. Milagro, Cape Town) have no humidity data: NaN
+            if not math.isnan(rh):
+                self.assertGreaterEqual(rh, 0, where)
+                self.assertLessEqual(rh, 1, where)
             self.assertAlmostEqual(t, t_month, delta=30, msg=where)
 
     def test_bounds(self):

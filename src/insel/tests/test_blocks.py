@@ -466,10 +466,12 @@ class TestBlock(CustomAssertions):
         # ~28W/m² in december in Strasbourg
         self.assertAlmostEqual(december[0], 28, places=0)
         july = insel.block("mtm2", 7, parameters=["Stuttgart"], outputs=9)
-        # 19° in july in Stuttgart
-        self.assertAlmostEqual(july[2], 19, places=0)
-        # ~230W/m² in july in Stuttgart
-        self.assertAlmostEqual(july[0], 230, places=-1)
+        # ~21° in july in Stuttgart (HOSTRADA, 2006-2025)
+        self.assertAlmostEqual(july[2], 21, places=0)
+        # ~240W/m² in july in Stuttgart
+        self.assertAlmostEqual(july[0], 240, places=-1)
+        # HOSTRADA has wind data, the legacy database had none
+        self.assertAlmostEqual(july[1], 2.5, places=1)
 
     def test_mtm_with_unknown_location(self):
         self.assertRaisesRegex(
@@ -486,9 +488,43 @@ class TestBlock(CustomAssertions):
         warnings = Insel.last_warnings
         self.assertTrue(len(warnings) >= 1, "A warning should be shown")
         self.assertTrue("Block 00002: Invalid input" in str(warnings))
+        # NaN used to crash INSEL
+        insel.block("MTM2", math.nan, parameters=["Tokyo"])
+        self.assertTrue("Block 00002: Invalid input" in str(Insel.last_warnings))
+
+    def test_mtm_missing_data_is_nan(self):
+        # The legacy database has no wind data
+        albuquerque = insel.block("mtm2", 7, parameters=["Albuquerque"], outputs=9)
+        self.assertNaN(albuquerque[1])
+        self.assertNotNaN(albuquerque[0])
+        # No wind, rain or humidity
+        samarinda = insel.block("mtm2", 7, parameters=["Samarinda"], outputs=9)
+        for i in (1, 5, 8):
+            self.assertNaN(samarinda[i])
+        # HOSTRADA has no precipitation
+        self.assertNaN(insel.block("mtm2", 7, parameters=["Stuttgart"], outputs=6)[5])
+        # Lots of snow, but no data
+        self.assertNaN(insel.block("mtm2", 7, parameters=["Dumont d Urville"], outputs=6)[5])
+
+    def test_mtm_dry_stations(self):
+        # In deserts, zero precipitation is real data, not NaN
+        for city in ("Kharga", "Sohag", "Copara", "Hacienda Manrique"):
+            for month in (1, 7):
+                rain = insel.block("mtm2", month, parameters=[city], outputs=6)[5]
+                self.assertEqual(rain, 0, city)
+        # Nearest station to Kharga's coordinates
+        self.assertEqual(insel.block("MTMLALO2", 7, parameters=[25.45, 30.53], outputs=6)[5], 0)
+
+    def test_mtm_names(self):
+        # Case-insensitive, and longer than the legacy 20 characters
+        self.assertEqual(
+            insel.block("mtm2", 7, parameters=["stuttgart"], outputs=5),
+            insel.block("mtm2", 7, parameters=["Stuttgart"], outputs=5),
+        )
+        self.assertNotNaN(insel.block("mtm2", 7, parameters=["Garmisch-Partenkirchen"]))
 
     def test_mtmlalo(self):
-        insel.block("MTMLALO", 5, parameters=STUTTGART)
+        insel.block("MTMLALO", 5, parameters=STUTTGART[:2])
         warnings = Insel.last_warnings
         self.assertRegex(Insel.last_raw_output, "0 errors?, 1 warnings?")
         self.assertTrue(len(warnings) >= 1, "A warning should be shown")
@@ -497,9 +533,12 @@ class TestBlock(CustomAssertions):
         )
         self.assertTrue("MTMLALO is deprecated" in str(warnings))
 
-        # ~225W/m² in june in Stuttgart
-        self.assertEqual(insel.block("MTMLALO2", 6, parameters=STUTTGART), 225)
+        # ~245W/m² in june in Stuttgart (HOSTRADA, 2006-2025)
+        self.assertEqual(insel.block("MTMLALO2", 6, parameters=STUTTGART[:2]), 245)
         self.assertEqual(Insel.last_warnings, [], "No problem with correct convention")
+
+        # Latitude and longitude only, no time zone
+        self.assertRaisesRegex(InselError, "Too many parameters", insel.block, "MTMLALO2", 6, parameters=STUTTGART)
 
     def test_moonae(self):
         # Tested with Stellarium
