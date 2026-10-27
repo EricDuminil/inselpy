@@ -493,18 +493,21 @@ class TestBlock(CustomAssertions):
         self.assertTrue("Block 00002: Invalid input" in str(Insel.last_warnings))
 
     def test_mtm_missing_data_is_nan(self):
-        # The legacy database has no wind data
-        albuquerque = insel.block("mtm2", 7, parameters=["Albuquerque"], outputs=9)
-        self.assertNaN(albuquerque[1])
-        self.assertNotNaN(albuquerque[0])
-        # No wind, rain or humidity
+        WIND = 1
+        GHI = 0
+        PRECIPITATION = 5
+        # No wind
+        aberdeen = insel.block("mtm2", 7, parameters=["Aberdeen"], outputs=9)
+        self.assertNaN(aberdeen[WIND])
+        self.assertNotNaN(aberdeen[GHI])
+        # No rain or humidity
         samarinda = insel.block("mtm2", 7, parameters=["Samarinda"], outputs=9)
-        for i in (1, 5, 8):
+        for i in (PRECIPITATION, 8):
             self.assertNaN(samarinda[i])
         # HOSTRADA has no precipitation
-        self.assertNaN(insel.block("mtm2", 7, parameters=["Stuttgart"], outputs=6)[5])
+        self.assertNaN(insel.block("mtm2", 7, parameters=["Stuttgart"], outputs=6)[PRECIPITATION])
         # Lots of snow, but no data
-        self.assertNaN(insel.block("mtm2", 7, parameters=["Dumont d Urville"], outputs=6)[5])
+        self.assertNaN(insel.block("mtm2", 7, parameters=["Dumont d Urville"], outputs=6)[PRECIPITATION])
 
     def test_mtm_dry_stations(self):
         # In deserts, zero precipitation is real data, not NaN
