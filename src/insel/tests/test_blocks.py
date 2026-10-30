@@ -496,10 +496,10 @@ class TestBlock(CustomAssertions):
         WIND = 1
         GHI = 0
         PRECIPITATION = 5
-        # No wind
-        aberdeen = insel.block("mtm2", 7, parameters=["Aberdeen"], outputs=9)
-        self.assertNaN(aberdeen[WIND])
-        self.assertNotNaN(aberdeen[GHI])
+        # No wind. Isachsen is still from the old DB
+        isachsen = insel.block("mtm2", 7, parameters=["Isachsen"], outputs=9)
+        self.assertNaN(isachsen[WIND])
+        self.assertNotNaN(isachsen[GHI])
         # No rain or humidity
         samarinda = insel.block("mtm2", 7, parameters=["Samarinda"], outputs=9)
         for i in (PRECIPITATION, 8):
