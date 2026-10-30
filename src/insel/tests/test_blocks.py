@@ -461,10 +461,10 @@ class TestBlock(CustomAssertions):
 
     def test_mtm(self):
         december = insel.block("mtm2", 12, parameters=["Strasbourg"], outputs=9)
-        # 1.5° in december in Strasbourg
-        self.assertAlmostEqual(december[2], 1.5, places=1)
-        # ~28W/m² in december in Strasbourg
-        self.assertAlmostEqual(december[0], 28, places=0)
+        # 3.6° in december in Strasbourg. PVGIS 2005-2023
+        self.assertAlmostEqual(december[2], 3.6, places=1)
+        # ~34W/m² in december in Strasbourg
+        self.assertAlmostEqual(december[0], 34, places=0)
         july = insel.block("mtm2", 7, parameters=["Stuttgart"], outputs=9)
         # ~21° in july in Stuttgart (HOSTRADA, 2006-2025)
         self.assertAlmostEqual(july[2], 21, places=0)
