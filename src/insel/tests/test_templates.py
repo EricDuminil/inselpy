@@ -69,8 +69,7 @@ class TestTemplatesWithConstants(CustomAssertions):
         )
         self.assertListEqual(
             [340, 305, 246, 181, 135, 109, 110, 147, 198, 264, 320, 347],
-
-            [round(x) for x in insel.template("constants/string_constant", location_name="Perth")],
+            insel.template("constants/string_constant", location_name="Perth"),
         )
         self.assertRaisesRegex(
             InselError,
