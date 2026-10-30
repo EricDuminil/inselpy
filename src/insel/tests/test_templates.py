@@ -27,9 +27,7 @@ class TestBasicTemplates(CustomAssertions):
         )
 
     def test_array_parameter(self):
-        self.assertRaisesRegex(
-            AttributeError, "UndefinedValue for 'x'", insel.template, "array_parameters"
-        )
+        self.assertRaisesRegex(AttributeError, "UndefinedValue for 'x'", insel.template, "array_parameters")
         self.assertRaisesRegex(
             AttributeError,
             "'x' should be an array.",
@@ -64,12 +62,14 @@ class TestTemplatesWithConstants(CustomAssertions):
 
     def test_setting_string_constants_in_vseit(self):
         self.assertListEqual(
-            [72, 109, 173, 227, 257, 279, 301, 270, 200, 132, 83, 74],
+            [95, 134, 182, 232, 279, 314, 332, 291, 223, 153, 102, 84],
             insel.template("constants/string_constant"),
+            # Madrid by default. PVGIS-SARAH3, 2005-2023
         )
         self.assertListEqual(
             [340, 305, 246, 181, 135, 109, 110, 147, 198, 264, 320, 347],
             insel.template("constants/string_constant", location_name="Perth"),
+            # "PVGIS-ERA5", 2005-2023
         )
         self.assertRaisesRegex(
             InselError,
@@ -91,9 +91,7 @@ class TestTemplatesWithConstants(CustomAssertions):
 
     def test_example_vseit(self):
         # PV in Nurnberg:
-        self.compareLists(
-            [3842, 3629], insel.template("constants/nurnberg.vseit"), delta=10
-        )
+        self.compareLists([3842, 3629], insel.template("constants/nurnberg.vseit"), delta=10)
         # PV in Phoenix
         self.compareLists(
             [6510, 6210],
@@ -110,9 +108,7 @@ class TestTemplatesWithConstants(CustomAssertions):
     def test_placeholder_over_constant(self):
         self.assertEqual(
             12,
-            insel.template(
-                "constants/placeholder_too", placeholder_x=5, placeholder_y=7
-            ),
+            insel.template("constants/placeholder_too", placeholder_x=5, placeholder_y=7),
         )
         self.assertEqual(
             12,
@@ -169,25 +165,19 @@ class TestTemplates(CustomAssertions):
     def test_random_streams(self):
         # Check that RAN1 returns the same streams with the same seed, and different streams with different seeds
         all_trues = insel.template("random/check_randoms.vseit")
-        self.assertEqual(
-            all_trues, [1] * 7, "Every check should be true for random streams"
-        )
+        self.assertEqual(all_trues, [1] * 7, "Every check should be true for random streams")
 
     def test_random_and_normal_distribution_consistency(self):
         # Check if the results are the same, even on different architectures
         deviation = insel.template("random/check_random_and_normal_consistency.vseit")
         self.compareLists(deviation, [0, 0], places=4)
 
-        ran_deviation, gasdev_deviation = insel.template(
-            "random/check_random_and_normal_consistency.vseit", SEED=4567
-        )
+        ran_deviation, gasdev_deviation = insel.template("random/check_random_and_normal_consistency.vseit", SEED=4567)
         self.assertNotAlmostEqual(ran_deviation, 0, places=3)
         self.assertNotAlmostEqual(gasdev_deviation, 0, places=3)
 
     def test_gengt_averages(self):
-        irradiance_deviation, temperature_deviation = insel.template(
-            "weather/gengt_monthly_averages"
-        )
+        irradiance_deviation, temperature_deviation = insel.template("weather/gengt_monthly_averages")
         # NOTE: Trying to get tighter results might lead to some problems in SimStadt
         self.assertAlmostEqual(
             irradiance_deviation,
@@ -242,9 +232,7 @@ class TestTemplates(CustomAssertions):
             old_timezone=23,
         )
         self.assertRegex(Insel.last_raw_output, "0 errors?, 4 warnings?")
-        v2_results = insel.template(
-            "photovoltaic/nurnberg_v2", latitude=49.5, longitude=11.08, timezone=+1
-        )
+        v2_results = insel.template("photovoltaic/nurnberg_v2", latitude=49.5, longitude=11.08, timezone=+1)
 
         self.compareLists(v1_results, [3842, 3629], delta=10)
         self.compareLists(v2_results, v1_results, places=2)
@@ -313,13 +301,13 @@ class TestTemplates(CustomAssertions):
         self.assertIsInstance(spr_isc, float)
         self.assertAlmostEqual(spr_isc, 5.87, places=2)
 
-        self.assertAlmostEqual(
-            insel.template("photovoltaic/i_sc", pv_id="003305"), 5.96, places=2
-        )
+        self.assertAlmostEqual(insel.template("photovoltaic/i_sc", pv_id="003305"), 5.96, places=2)
         # TODO: More research is needed :)
-        self.skipTest("""This spec fails, probably because of a too low
+        self.skipTest(
+            """This spec fails, probably because of a too low
                 'Temperature coeff of short-circuit current' in .bp files
-                 .982E-7 in this example, instead of ~0.2E-3""")
+                 .982E-7 in this example, instead of ~0.2E-3"""
+        )
         self.assertAlmostEqual(
             insel.template("photovoltaic/i_sc", pv_id="003305", temperature=70),
             5.96 + (70 - 25) * 3.5e-3,
@@ -329,9 +317,7 @@ class TestTemplates(CustomAssertions):
     def test_sunpower_uoc(self):
         # Missing pv_id. STC by default
         self.assertRaises(AttributeError, insel.template, "photovoltaic/u_oc")
-        self.assertAlmostEqual(
-            insel.template("photovoltaic/u_oc", pv_id="003305"), 64.2, places=2
-        )
+        self.assertAlmostEqual(insel.template("photovoltaic/u_oc", pv_id="003305"), 64.2, places=2)
         # TODO: More research is needed :)
         self.skipTest("Not sure about this calculation.")
         temp = 70
@@ -344,9 +330,7 @@ class TestTemplates(CustomAssertions):
     def test_sunpower_mpp(self):
         # Missing pv_id. STC by default
         self.assertRaises(AttributeError, insel.template, "photovoltaic/mpp")
-        self.assertAlmostEqual(
-            insel.template("photovoltaic/mpp", pv_id="003305"), 305, places=0
-        )
+        self.assertAlmostEqual(insel.template("photovoltaic/mpp", pv_id="003305"), 305, places=0)
         temp = 70
         # TODO: Check with PVSYST or PVLIB. Is this the correct formula?
         # NOTE: -0.38%/K P_mpp, according to SPR 305 manual
@@ -380,18 +364,10 @@ class TestTemplates(CustomAssertions):
             power, x1, x2, x3, x4 = [float(cell) for cell in cells]
             positive = 10**power
             negative = -(10 ** (-power))
-            self.assertAlmostEqual(
-                positive, x1, delta=positive / 10**significant_figures
-            )
-            self.assertAlmostEqual(
-                negative, x2, delta=-negative / 10**significant_figures
-            )
-            self.assertAlmostEqual(
-                -positive, x3, delta=positive / 10**significant_figures
-            )
-            self.assertAlmostEqual(
-                -negative, x4, delta=-negative / 10**significant_figures
-            )
+            self.assertAlmostEqual(positive, x1, delta=positive / 10**significant_figures)
+            self.assertAlmostEqual(negative, x2, delta=-negative / 10**significant_figures)
+            self.assertAlmostEqual(-positive, x3, delta=positive / 10**significant_figures)
+            self.assertAlmostEqual(-negative, x4, delta=-negative / 10**significant_figures)
 
             self.assertLess(len(line), 87, f"Columns should not be too wide:\n{line}")
             # NOTE: expg.dat can be deleted once done
@@ -448,17 +424,13 @@ class TestTemplates(CustomAssertions):
         It means that relative files will be relative to temp folder"""
         dat_file = Path(tempfile.gettempdir(), "a" * 50 + ".txt")
         dat_file.unlink(missing_ok=True)
-        insel.template(
-            "io/write_params", dat_file=dat_file.name, run_in_templates_folder=False
-        )
+        insel.template("io/write_params", dat_file=dat_file.name, run_in_templates_folder=False)
         self.assertTrue(dat_file.exists(), f"{dat_file} should have been written")
         dat_file.unlink()
 
     def test_write_block_fails_if_folder_missing(self):
         filename = r"S:\\missing\\folder.txt" if IS_WINDOWS else "/not/here.txt"
-        error_message = (
-            rf"(?m)^F05029 Block 00003: Cannot open file: {re.escape(filename)}$"
-        )
+        error_message = rf"(?m)^F05029 Block 00003: Cannot open file: {re.escape(filename)}$"
 
         self.assertRaisesRegex(
             InselError,
@@ -470,9 +442,7 @@ class TestTemplates(CustomAssertions):
 
     def test_write_block_fails_if_read_only(self):
         if IS_WINDOWS:
-            self.skipTest(
-                "Docker tests for Windows are run as root, and ignore file permissions"
-            )
+            self.skipTest("Docker tests for Windows are run as root, and ignore file permissions")
         with tempfile.TemporaryDirectory() as tmpdirname:
             dat_file = Path(tmpdirname) / "read_only.dat"
             # Create read-only temp file:
@@ -512,7 +482,7 @@ class TestTemplates(CustomAssertions):
         self.compareLists(fourfivesix, [4, 5, 6])
 
     def test_read_csv_with_semicolons(self):
-        table = insel.template("io/read_csv_file", basename='table_with_semicolons')
+        table = insel.template("io/read_csv_file", basename="table_with_semicolons")
         self.assertEqual(
             table,
             [
@@ -525,7 +495,7 @@ class TestTemplates(CustomAssertions):
         )
 
     def test_read_csv_with_commas(self):
-        table = insel.template("io/read_csv_file", basename='table_with_commas')
+        table = insel.template("io/read_csv_file", basename="table_with_commas")
         self.assertEqual(
             table,
             [
@@ -536,6 +506,7 @@ class TestTemplates(CustomAssertions):
                 [13, 14, 15],
             ],
         )
+
     def test_read_epw_file(self):
         # Depending on extension, READ block will parse as normal file or EPW
         stuttgart_epw_average_temp = insel.template("io/read_epw_file", ext="epw")
@@ -546,6 +517,4 @@ class TestTemplates(CustomAssertions):
     def test_weird_output(self):
         floats_and_lists = insel.template("io/weird_output")
         out = ";".join(sorted(str(x) for x in floats_and_lists))
-        self.assertEqual(
-            out, "1.0;2.0;[1.0, 1.0, 1.0];[1.0, 1.0];[2.0, 2.0, 2.0];[2.0, 2.0]"
-        )
+        self.assertEqual(out, "1.0;2.0;[1.0, 1.0, 1.0];[1.0, 1.0];[2.0, 2.0, 2.0];[2.0, 2.0]")
