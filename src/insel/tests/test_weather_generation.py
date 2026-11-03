@@ -304,3 +304,38 @@ class TestGengtConventions(CustomAssertions):
             abs(row[i] - row[i + 3]) for row in both for i in range(3)
         )
         self.assertAlmostEqual(max_deviation, 0, places=4)
+
+
+class TestGengtSeed(CustomAssertions):
+    """BP(8) of GENGT2 seeds the random number generator. 0 seeds it randomly."""
+
+    def one_year(self, seed):
+        site = SITES[0]
+        return insel.template(
+            "weather/gengt_one_year",
+            block="GENGT2",
+            location=site.location,
+            latitude=site.latitude,
+            longitude=site.longitude,
+            timezone=site.timezone,
+            block_longitude=site.longitude,
+            block_timezone=site.timezone,
+            seed=seed,
+        )
+
+    def max_deviation(self, seed1, seed2):
+        v1, v2 = self.one_year(seed1), self.one_year(seed2)
+        # Column 0 is month, 1..3 are G, T, RH
+        return max(abs(a - b) for r1, r2 in zip(v1, v2) for a, b in zip(r1[1:4], r2[1:4]))
+
+    def test_same_seed_gives_same_values(self):
+        self.assertEqual(self.max_deviation(1234, 1234), 0)
+
+    def test_sign_of_seed_is_ignored(self):
+        # Until 2026-11, a negative seed left the generators unseeded.
+        for seed in [5, 1002]:
+            with self.subTest(seed=seed):
+                self.assertEqual(self.max_deviation(seed, -seed), 0)
+
+    def test_seed_zero_is_random(self):
+        self.assertGreater(self.max_deviation(0, 0), 1)

@@ -73,6 +73,14 @@ class TestBlock(CustomAssertions):
     def test_pi(self):
         self.assertAlmostEqual(insel.block("pi"), math.pi, places=DOUBLE_PRECISION)
 
+    def test_random_seed(self):
+        for name in ["ran1", "gasdev"]:
+            with self.subTest(block=name):
+                self.assertEqual(insel.block(name, parameters=[42]), insel.block(name, parameters=[-42]))
+                self.assertNotEqual(insel.block(name, parameters=[42]), insel.block(name, parameters=[43]))
+                # Seed 0 initializes the generator randomly
+                self.assertNotEqual(insel.block(name, parameters=[0]), insel.block(name, parameters=[0]))
+
     def test_constants(self):
         # Solar constant. Should it be 1361?
         # https://en.wikipedia.org/wiki/Solar_constant
