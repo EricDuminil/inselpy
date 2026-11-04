@@ -265,6 +265,13 @@ class TestTemplates(CustomAssertions):
         table = [v for r in insel.template("stats/min_xy_p") for v in r]
         self.compareLists(table, [0, 0, 270, -1], places=6)
 
+    def test_stdev(self):
+        stdevs = dict(insel.template("stats/stdev"))
+        self.assertEqual(sorted(stdevs), [2, 10, 46341, 46342, 100_000])
+        for n, stdev in stdevs.items():
+            with self.subTest(n=n):
+                self.assertAlmostEqual(stdev, math.sqrt(n * (n + 1) / 12), delta=1e-6 * n)
+
     def test_minnc(self):
         table = insel.template("conditional/min")
         for month, (x, y) in zip(range(1, 13), table):
