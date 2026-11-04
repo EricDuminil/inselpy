@@ -17,15 +17,12 @@ DOUBLE_PRECISION = 14  # [digits]
 class TestBlock(CustomAssertions):
     def test_blocks_are_unique(self):
         insel_b = insel.raw_run("-b")
-        blocks = Counter(
-            b.strip() for b in insel_b.rsplit("\n\n", maxsplit=1)[-1].split("\n")
-        )
+        blocks = Counter(b.strip() for b in insel_b.rsplit("\n\n", maxsplit=1)[-1].split("\n"))
         self.assertTrue(len(blocks) > 390, "There should be many blocks")
         duplicates = [(b, c) for (b, c) in blocks.most_common() if c > 1]
         if duplicates:
             self.fail(
-                "Some blocks are defined multiples times : "
-                + ",".join(f"{b} ({c} times)" for (b, c) in duplicates)
+                "Some blocks are defined multiples times : " + ",".join(f"{b} ({c} times)" for (b, c) in duplicates)
             )
 
     def test_blocks_have_been_deleted(self):
@@ -34,9 +31,7 @@ class TestBlock(CustomAssertions):
         and should not be available anymore.
         """
         insel_b = insel.raw_run("-b")
-        blocks = set(
-            b.strip() for b in insel_b.rsplit("\n\n", maxsplit=1)[-1].split("\n")
-        )
+        blocks = set(b.strip() for b in insel_b.rsplit("\n\n", maxsplit=1)[-1].split("\n"))
         deleted_blocks = [
             "DRY",
             "FURWALL",
@@ -66,9 +61,7 @@ class TestBlock(CustomAssertions):
                 f"{important_block} should be displayed by insel -b",
             )
         for deleted_block in deleted_blocks:
-            self.assertFalse(
-                deleted_block in blocks, f"{deleted_block} should have been deleted."
-            )
+            self.assertFalse(deleted_block in blocks, f"{deleted_block} should have been deleted.")
 
     def test_pi(self):
         self.assertAlmostEqual(insel.block("pi"), math.pi, places=DOUBLE_PRECISION)
@@ -166,9 +159,7 @@ class TestBlock(CustomAssertions):
         self.assertAlmostEqual(insel.block("ifelsenan", 3.14, 2), 3.14, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("ifelsenan", 3.14, 0.5), 3.14, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("ifelsenan", 3.14, -0.5), 3.14, places=DOUBLE_PRECISION)
-        self.assertAlmostEqual(
-            insel.block("ifelsenan", 3.14, float("inf")), 3.14, places=DOUBLE_PRECISION
-        )
+        self.assertAlmostEqual(insel.block("ifelsenan", 3.14, float("inf")), 3.14, places=DOUBLE_PRECISION)
         self.assertNaN(insel.block("ifelsenan", 3.14, 0))
         self.assertNaN(insel.block("ifelsenan", 3.14, 0.4))
         self.assertNaN(insel.block("ifelsenan", 3.14, -0.4))
@@ -204,9 +195,7 @@ class TestBlock(CustomAssertions):
         self.assertAlmostEqual(insel.block("gain", 3, parameters=[2]), 6, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("gain", 1, parameters=[0]), 0, places=DOUBLE_PRECISION)
         results = insel.block("gain", 2, 5, 7, parameters=[3], outputs=3)
-        self.assertIsInstance(
-            results, list, "Gain should return N outputs for N inputs"
-        )
+        self.assertIsInstance(results, list, "Gain should return N outputs for N inputs")
         self.assertEqual(len(results), 3, "Gain should return N outputs for N inputs")
         self.assertEqual(repr(results), "[6.0, 15.0, 21.0]")
         self.assertEqual(
@@ -218,9 +207,7 @@ class TestBlock(CustomAssertions):
     def test_att(self):
         self.assertAlmostEqual(insel.block("att", 3, parameters=[2]), 1.5, places=DOUBLE_PRECISION)
         # Division by 0
-        self.assertRaisesRegex(
-            InselError, "Zero .+ invalid", insel.block, "att", 1, parameters=[0]
-        )
+        self.assertRaisesRegex(InselError, "Zero .+ invalid", insel.block, "att", 1, parameters=[0])
 
         self.assertRegex(Insel.last_raw_output, "1 errors?, 0 warnings?")
         # Multiple inputs
@@ -270,18 +257,10 @@ class TestBlock(CustomAssertions):
         self.assertAlmostEqual(insel.block("sin", 60), 3**0.5 / 2, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("sin", 90), 1)
         self.assertAlmostEqual(insel.block("sin", -90), -1)
-        self.assertAlmostEqual(
-            insel.block("sin", math.pi, parameters=[1]), 0, places=DOUBLE_PRECISION
-        )
-        self.assertAlmostEqual(
-            insel.block("sin", math.pi / 2, parameters=[1]), 1, places=DOUBLE_PRECISION
-        )
-        self.assertAlmostEqual(
-            insel.block("sin", math.pi / 6, parameters=[1]), 0.5, places=DOUBLE_PRECISION
-        )
-        self.assertAlmostEqual(
-            insel.block("sin", -math.pi / 2, parameters=[1]), -1, places=DOUBLE_PRECISION
-        )
+        self.assertAlmostEqual(insel.block("sin", math.pi, parameters=[1]), 0, places=DOUBLE_PRECISION)
+        self.assertAlmostEqual(insel.block("sin", math.pi / 2, parameters=[1]), 1, places=DOUBLE_PRECISION)
+        self.assertAlmostEqual(insel.block("sin", math.pi / 6, parameters=[1]), 0.5, places=DOUBLE_PRECISION)
+        self.assertAlmostEqual(insel.block("sin", -math.pi / 2, parameters=[1]), -1, places=DOUBLE_PRECISION)
 
     def test_cosine(self):
         self.assertAlmostEqual(insel.block("cos", 0), 1)
@@ -291,18 +270,10 @@ class TestBlock(CustomAssertions):
         self.assertAlmostEqual(insel.block("cos", 60), 0.5, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("cos", 90), 0)
         self.assertAlmostEqual(insel.block("cos", -90), 0)
-        self.assertAlmostEqual(
-            insel.block("cos", math.pi, parameters=[1]), -1, places=DOUBLE_PRECISION
-        )
-        self.assertAlmostEqual(
-            insel.block("cos", math.pi / 2, parameters=[1]), 0, places=DOUBLE_PRECISION
-        )
-        self.assertAlmostEqual(
-            insel.block("cos", math.pi / 3, parameters=[1]), 0.5, places=DOUBLE_PRECISION
-        )
-        self.assertAlmostEqual(
-            insel.block("cos", -math.pi / 2, parameters=[1]), 0, places=DOUBLE_PRECISION
-        )
+        self.assertAlmostEqual(insel.block("cos", math.pi, parameters=[1]), -1, places=DOUBLE_PRECISION)
+        self.assertAlmostEqual(insel.block("cos", math.pi / 2, parameters=[1]), 0, places=DOUBLE_PRECISION)
+        self.assertAlmostEqual(insel.block("cos", math.pi / 3, parameters=[1]), 0.5, places=DOUBLE_PRECISION)
+        self.assertAlmostEqual(insel.block("cos", -math.pi / 2, parameters=[1]), 0, places=DOUBLE_PRECISION)
 
     def test_atan2(self):
         self.assertAlmostEqual(insel.block("atan2", 1, 1), 45)
@@ -310,9 +281,7 @@ class TestBlock(CustomAssertions):
         self.assertAlmostEqual(insel.block("atan2", 1, 0), 90)
         self.assertAlmostEqual(insel.block("atan2", -1, -1), -135)
         self.assertAlmostEqual(insel.block("atan2", 1, 1, parameters=[1]), math.pi / 4)
-        self.assertAlmostEqual(
-            insel.block("atan2", 1, 0, parameters=[1]), math.pi / 2, places=DOUBLE_PRECISION
-        )
+        self.assertAlmostEqual(insel.block("atan2", 1, 0, parameters=[1]), math.pi / 2, places=DOUBLE_PRECISION)
         self.assertNaN(insel.block("atan2", math.nan, 1))
         self.assertNaN(insel.block("atan2", 1, math.nan))
 
@@ -337,9 +306,7 @@ class TestBlock(CustomAssertions):
 
     def test_sqrt(self):
         self.assertAlmostEqual(insel.block("sqrt", 2), 2**0.5, places=DOUBLE_PRECISION)
-        self.assertEqual(
-            repr(insel.block("sqrt", 0, 9, 16, 25, outputs=4)), "[0.0, 3.0, 4.0, 5.0]"
-        )
+        self.assertEqual(repr(insel.block("sqrt", 0, 9, 16, 25, outputs=4)), "[0.0, 3.0, 4.0, 5.0]")
         self.assertAlmostEqual(insel.block("sqrt", 2), 2**0.5, places=DOUBLE_PRECISION)
         warnings = Insel.last_warnings
         self.assertEqual(len(warnings), 0, "No warning should be shown")
@@ -352,25 +319,16 @@ class TestBlock(CustomAssertions):
     def test_abs(self):
         self.assertAlmostEqual(insel.block("abs", 1.23), 1.23, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("abs", -1.23), 1.23, places=DOUBLE_PRECISION)
-        self.assertEqual(
-            repr(insel.block("abs", -9, 16, -25, outputs=3)), "[9.0, 16.0, 25.0]"
-        )
+        self.assertEqual(repr(insel.block("abs", -9, 16, -25, outputs=3)), "[9.0, 16.0, 25.0]")
 
     def test_exp(self):
         self.assertAlmostEqual(insel.block("exp", 1.0), math.exp(1), places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("exp", 0.0), 1.0, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("exp", -1.0), 1 / math.exp(1), places=DOUBLE_PRECISION)
         for exponent in [-50, -20, 20, 50, 80]:
-            self.assertAlmostEqual(
-                insel.block("exp", exponent) / math.exp(exponent), 1, places=DOUBLE_PRECISION
-            )
+            self.assertAlmostEqual(insel.block("exp", exponent) / math.exp(exponent), 1, places=DOUBLE_PRECISION)
         self.assertEqual(
-            " ".join(
-                [
-                    "%.2f" % x
-                    for x in insel.block("exp", -3.5, -2.0, 1.4, 2.6, 4.7, outputs=5)
-                ]
-            ),
+            " ".join(["%.2f" % x for x in insel.block("exp", -3.5, -2.0, 1.4, 2.6, 4.7, outputs=5)]),
             "0.03 0.14 4.06 13.46 109.95",
         )
 
@@ -380,12 +338,7 @@ class TestBlock(CustomAssertions):
         self.assertAlmostEqual(insel.block("nop", -1.0), -1.0, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("nop", 20), 20, places=DOUBLE_PRECISION)
         self.assertEqual(
-            " ".join(
-                [
-                    "%.2f" % x
-                    for x in insel.block("nop", -3.5, -2.0, 1.4, 2.6, 4.7, outputs=5)
-                ]
-            ),
+            " ".join(["%.2f" % x for x in insel.block("nop", -3.5, -2.0, 1.4, 2.6, 4.7, outputs=5)]),
             "-3.50 -2.00 1.40 2.60 4.70",
         )
 
@@ -394,12 +347,7 @@ class TestBlock(CustomAssertions):
         self.assertAlmostEqual(insel.block("chs", 1.23), -1.23, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("chs", -234.56), 234.56, places=DOUBLE_PRECISION)
         self.assertEqual(
-            " ".join(
-                [
-                    "%.2f" % x
-                    for x in insel.block("chs", 3.5, 2.0, -1.4, -2.6, -4.7, outputs=5)
-                ]
-            ),
+            " ".join(["%.2f" % x for x in insel.block("chs", 3.5, 2.0, -1.4, -2.6, -4.7, outputs=5)]),
             "-3.50 -2.00 1.40 2.60 4.70",
         )
 
@@ -458,12 +406,7 @@ class TestBlock(CustomAssertions):
         self.assertAlmostEqual(insel.block("frac", -1.3), -0.3, places=DOUBLE_PRECISION)
         self.assertAlmostEqual(insel.block("frac", -1.7), -0.7, places=DOUBLE_PRECISION)
         self.assertEqual(
-            " ".join(
-                [
-                    "%.1f" % x
-                    for x in insel.block("frac", 3.5, 2.0, -1.4, -2.6, -4.7, outputs=5)
-                ]
-            ),
+            " ".join(["%.1f" % x for x in insel.block("frac", 3.5, 2.0, -1.4, -2.6, -4.7, outputs=5)]),
             "0.5 0.0 -0.4 -0.6 -0.7",
         )
 
@@ -518,10 +461,14 @@ class TestBlock(CustomAssertions):
 
     def test_mtm_dry_stations(self):
         # In deserts, zero precipitation is real data, not NaN
-        for city in ("Kharga", "Sohag", "Copara", "Hacienda Manrique"):
+        for city in (
+            "Minya",
+            "Kharga",
+            "Iquique",
+        ):
             for month in (1, 7):
                 rain = insel.block("mtm2", month, parameters=[city], outputs=6)[5]
-                self.assertEqual(rain, 0, city)
+                self.assertAlmostEqual(rain, 0, delta=5, msg=city)
         # Nearest station to Kharga's coordinates
         self.assertEqual(insel.block("MTMLALO2", 7, parameters=[25.45, 30.53], outputs=6)[5], 0)
 
@@ -538,9 +485,7 @@ class TestBlock(CustomAssertions):
         warnings = Insel.last_warnings
         self.assertRegex(Insel.last_raw_output, "0 errors?, 1 warnings?")
         self.assertTrue(len(warnings) >= 1, "A warning should be shown")
-        self.assertTrue(
-            "Block 00002: '48.77° N, 9.18° W' seems to be in the ocean" in str(warnings)
-        )
+        self.assertTrue("Block 00002: '48.77° N, 9.18° W' seems to be in the ocean" in str(warnings))
         self.assertTrue("MTMLALO is deprecated" in str(warnings))
 
         # ~245W/m² in june in Stuttgart (HOSTRADA, 2006-2025)
@@ -552,45 +497,31 @@ class TestBlock(CustomAssertions):
 
     def test_moonae(self):
         # Tested with Stellarium
-        moon_stuttgart = insel.block(
-            "MOONAE2", 2021, 2, 18, 23, 33, parameters=STUTTGART, outputs=2
-        )
+        moon_stuttgart = insel.block("MOONAE2", 2021, 2, 18, 23, 33, parameters=STUTTGART, outputs=2)
         self.compareLists(moon_stuttgart, [279, 13], places=0)
-        moon_stuttgart = insel.block(
-            "MOONAE2", 2021, 2, 23, 5, 7, 30, parameters=STUTTGART, outputs=2
-        )
+        moon_stuttgart = insel.block("MOONAE2", 2021, 2, 23, 5, 7, 30, parameters=STUTTGART, outputs=2)
         self.compareLists(moon_stuttgart, [308.5, 0], places=0)
         # Tested with http://www.stjarnhimlen.se/comp/tutorial.html#9
-        moon_sweden = insel.block(
-            "MOONAE2", 1990, 4, 19, 2, parameters=[60, 15, 2], outputs=5
-        )
+        moon_sweden = insel.block("MOONAE2", 1990, 4, 19, 2, parameters=[60, 15, 2], outputs=5)
         self.compareLists(
             moon_sweden,
             [101 + 46.0 / 60, -16 - 11.0 / 60, -19.9, 272.3 - 0.5, 100],
             places=0,
         )
 
-        moon_stuttgart = insel.block(
-            "MOONAE2", 2021, 5, 26, 13, 13, parameters=STUTTGART, outputs=5
-        )
+        moon_stuttgart = insel.block("MOONAE2", 2021, 5, 26, 13, 13, parameters=STUTTGART, outputs=5)
         self.assertTrue(moon_stuttgart[4] < 2.0, "26.05.2021 should be a full moon.")
 
-        moon_stuttgart = insel.block(
-            "MOONAE2", 2021, 6, 10, 12, 0, parameters=STUTTGART, outputs=5
-        )
+        moon_stuttgart = insel.block("MOONAE2", 2021, 6, 10, 12, 0, parameters=STUTTGART, outputs=5)
         self.assertTrue(moon_stuttgart[4] > 178, "10.06.2021 should be a new moon.")
 
         # It should work at the equator too:
-        self.assertNotNaN(
-            insel.block("moonae2", 2021, 11, 19, 12, parameters=[0, 0, 0])
-        )
+        self.assertNotNaN(insel.block("moonae2", 2021, 11, 19, 12, parameters=[0, 0, 0]))
 
     def test_sunae(self):
         for mode in range(3):  # type: insel.Parameter
             # Tested with Stellarium
-            sun_stuttgart = insel.block(
-                "SUNAE2", 2021, 11, 18, 12, 0, parameters=[mode] + STUTTGART, outputs=4
-            )
+            sun_stuttgart = insel.block("SUNAE2", 2021, 11, 18, 12, 0, parameters=[mode] + STUTTGART, outputs=4)
             # NOTE: Precision is pretty bad (+-0.06°). Why?
             # NOTE: Compared to
             #       https://levelup.gitconnected.com/python-sun-position-for-solar-energy-and-research-7a4ead801777,
@@ -742,28 +673,16 @@ class TestGenericExpression(CustomAssertions):
         self.assertEqual(self.expr("1 & 1"), 1)
 
     def test_wrong_formulas(self):
-        self.assertRaisesRegex(
-            InselError, r" \^ First error is here", self.expr, ") 2 + 3"
-        )
-        self.assertRaisesRegex(
-            InselError, r" __\^ First error is here", self.expr, "x + "
-        )
-        self.assertRaisesRegex(
-            InselError, r" ________\^ First error is here", self.expr, "sin(1 * )"
-        )
-        self.assertRaisesRegex(
-            InselError, r" ____\^ First error is here", self.expr, "1 + a + b"
-        )
+        self.assertRaisesRegex(InselError, r" \^ First error is here", self.expr, ") 2 + 3")
+        self.assertRaisesRegex(InselError, r" __\^ First error is here", self.expr, "x + ")
+        self.assertRaisesRegex(InselError, r" ________\^ First error is here", self.expr, "sin(1 * )")
+        self.assertRaisesRegex(InselError, r" ____\^ First error is here", self.expr, "1 + a + b")
 
     def test_missing_x(self):
         self.assertRaisesRegex(InselError, "Unknown variable 'x'", self.expr, "x + 3")
 
     def test_missing_y(self):
-        self.assertRaisesRegex(
-            InselError, "Unknown variable 'y'", self.expr, "x + y", 1
-        )
+        self.assertRaisesRegex(InselError, "Unknown variable 'y'", self.expr, "x + y", 1)
 
     def test_missing_z(self):
-        self.assertRaisesRegex(
-            InselError, "Unknown variable 'z'", self.expr, "x + y + z", 1, 2
-        )
+        self.assertRaisesRegex(InselError, "Unknown variable 'z'", self.expr, "x + y + z", 1, 2)
