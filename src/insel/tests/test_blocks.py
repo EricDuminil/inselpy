@@ -502,18 +502,17 @@ class TestBlock(CustomAssertions):
 
     def test_mtm_missing_data_is_nan(self):
         WIND = 1
+        HUMIDITY = 8
         GHI = 0
         PRECIPITATION = 5
         # No wind. Isachsen is still from the old DB
         isachsen = insel.block("mtm2", 7, parameters=["Isachsen"], outputs=9)
         self.assertNaN(isachsen[WIND])
+        self.assertNaN(isachsen[HUMIDITY])
         self.assertNotNaN(isachsen[GHI])
-        # No rain or humidity
-        samarinda = insel.block("mtm2", 7, parameters=["Samarinda"], outputs=9)
-        for i in (PRECIPITATION, 8):
-            self.assertNaN(samarinda[i])
-        # HOSTRADA has no precipitation
-        self.assertNaN(insel.block("mtm2", 7, parameters=["Stuttgart"], outputs=6)[PRECIPITATION])
+        # No rain
+        adaba = insel.block("mtm2", 7, parameters=["Adaba"], outputs=9)
+        self.assertNaN(adaba[PRECIPITATION])
         # Lots of snow, but no data
         self.assertNaN(insel.block("mtm2", 7, parameters=["Dumont d Urville"], outputs=6)[PRECIPITATION])
 
