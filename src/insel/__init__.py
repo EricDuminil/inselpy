@@ -76,7 +76,7 @@ def template(
     >>> insel.template('a_times_b', a=7, b=3)
     21.0
     >>> insel.template('photovoltaic/i_sc',
-          pv_id='008823', temperature=25, irradiance=1000)
+          pv_module="'pv008823'", temperature=25, irradiance=1000)
     5.87388
     >>> insel.template('constants/x_plus_y.vseit', x=5, y=5)
     10.0

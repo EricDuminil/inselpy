@@ -42,7 +42,7 @@ Either in the REPL:
 ```python
 >>> insel.template('a_times_b', a=7, b=3)
 21.0
->>> insel.template('photovoltaic/i_sc', pv_id='008823', temperature=25, irradiance=1000)
+>>> insel.template('photovoltaic/i_sc', pv_module="'pv008823'", temperature=25, irradiance=1000)
 5.87388
 ```
 
@@ -92,7 +92,7 @@ If the Vseit model contains a PLOT block, it will be deactivated by default. In 
 The template must contain a PLOT block whose gnuplot script produces the desired output.
 
 ```python
-insel.plot('photovoltaic/iv_curve_text', pv_id='v410', u_max=45.0, ...)
+insel.plot('photovoltaic/iv_curve_text', pv_module="'SunPower SPR-X21-350-BLK'", u_max=45.0, ...)
 ```
 
 ## INSEL models

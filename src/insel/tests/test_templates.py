@@ -299,53 +299,56 @@ class TestTemplates(CustomAssertions):
         values = insel.template("mathematics/polyg")
         self.compareLists(values, [1, 1, 5, 4, -2, 0, 2, 4, 4, 4])
 
+    # Temperature coefficients of the legacy Photon modules are unreliable (some are in V/K instead of %/K,
+    # pv003305 has 0.028 %/K for I_sc instead of 0.059 %/K), so they are only tested at STC.
+    LEGACY_SPR_305 = "'pv003305'"
+    SPR_X21_350 = "'SunPower SPR-X21-350-BLK'"
+
     def test_sunpower_isc(self):
         self.assertRaisesRegex(
             AttributeError, "UndefinedValue", insel.template, "photovoltaic/i_sc"
-        )  # Missing pv_id. STC by default
+        )  # Missing pv_module. STC by default
         self.assertIsNone(Insel.last_raw_output)
-        spr_isc = insel.template("photovoltaic/i_sc", pv_id="008823")
+        spr_isc = insel.template("photovoltaic/i_sc", pv_module="'pv008823'")
         self.assertIsInstance(spr_isc, float)
         self.assertAlmostEqual(spr_isc, 5.87, places=2)
+        self.assertAlmostEqual(insel.template("photovoltaic/i_sc", pv_module=self.LEGACY_SPR_305), 5.96, places=2)
+        # As saved by older VSEit models
+        self.assertAlmostEqual(insel.template("photovoltaic/i_sc", pv_module="'003305'"), 5.96, places=2)
 
-        self.assertAlmostEqual(insel.template("photovoltaic/i_sc", pv_id="003305"), 5.96, places=2)
-        # TODO: More research is needed :)
-        self.skipTest(
-            """This spec fails, probably because of a too low
-                'Temperature coeff of short-circuit current' in .bp files
-                 .982E-7 in this example, instead of ~0.2E-3"""
-        )
+        self.assertAlmostEqual(insel.template("photovoltaic/i_sc", pv_module=self.SPR_X21_350), 6.39, places=2)
         self.assertAlmostEqual(
-            insel.template("photovoltaic/i_sc", pv_id="003305", temperature=70),
-            5.96 + (70 - 25) * 3.5e-3,
+            insel.template("photovoltaic/i_sc", pv_module=self.SPR_X21_350, temperature=70),
+            6.39 * (1 + 0.0347 / 100 * (70 - 25)),
             places=2,
+        )
+
+    def test_unknown_pv_module(self):
+        self.assertRaisesRegex(
+            InselError, "not found in the PV module database", insel.template, "photovoltaic/i_sc", pv_module="'pv999999'"
         )
 
     def test_sunpower_uoc(self):
-        # Missing pv_id. STC by default
+        # Missing pv_module. STC by default
         self.assertRaises(AttributeError, insel.template, "photovoltaic/u_oc")
-        self.assertAlmostEqual(insel.template("photovoltaic/u_oc", pv_id="003305"), 64.2, places=2)
-        # TODO: More research is needed :)
-        self.skipTest("Not sure about this calculation.")
-        temp = 70
+        self.assertAlmostEqual(insel.template("photovoltaic/u_oc", pv_module=self.LEGACY_SPR_305), 64.2, places=2)
+        self.assertAlmostEqual(insel.template("photovoltaic/u_oc", pv_module=self.SPR_X21_350), 68.7, places=2)
+        # SAM's CEC fit isn't exactly linear in temperature
         self.assertAlmostEqual(
-            insel.template("photovoltaic/u_oc", pv_id="003305", temperature=temp),
-            64.2 + (temp - 25) * (-0.1766),
-            places=2,
+            insel.template("photovoltaic/u_oc", pv_module=self.SPR_X21_350, temperature=70),
+            68.7 * (1 - 0.2824 / 100 * (70 - 25)),
+            delta=0.1,
         )
 
     def test_sunpower_mpp(self):
-        # Missing pv_id. STC by default
+        # Missing pv_module. STC by default
         self.assertRaises(AttributeError, insel.template, "photovoltaic/mpp")
-        self.assertAlmostEqual(insel.template("photovoltaic/mpp", pv_id="003305"), 305, places=0)
-        temp = 70
-        # TODO: Check with PVSYST or PVLIB. Is this the correct formula?
-        # NOTE: -0.38%/K P_mpp, according to SPR 305 manual
-        #       (https://www.pocosolar.com/wp-content/themes/twentyfifteen/pdfs/Sunpower%20Solar%20Panels/sunpower_305wht_spec_sheet.pdf)
+        self.assertAlmostEqual(insel.template("photovoltaic/mpp", pv_module=self.LEGACY_SPR_305), 305, places=0)
+        self.assertAlmostEqual(insel.template("photovoltaic/mpp", pv_module=self.SPR_X21_350), 350, delta=1)
         self.assertAlmostEqual(
-            insel.template("photovoltaic/mpp", pv_id="003305", temperature=temp),
-            305 * (1 - 0.38 / 100) ** (temp - 25),
-            places=0,
+            insel.template("photovoltaic/mpp", pv_module=self.SPR_X21_350, temperature=70),
+            350 * (1 - 0.3306 / 100 * (70 - 25)),
+            delta=1,
         )
 
     def test_write_columns(self):

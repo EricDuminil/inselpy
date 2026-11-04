@@ -9,7 +9,7 @@ p 6
     'insel.gnu'
 s 7 $current||PVI$  11.1 1.1 4.1
 p 7 0
-  i '$bp_folder$/pv$pv_id$.bp'
+  $pv_module$
 s 8 MUL 11.1 7.1
 s 11 DO
 p 11

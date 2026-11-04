@@ -53,7 +53,6 @@ class PhotovoltaicModuleModel:
     module_tolerance: float = 5.0
     mass: float = 20.0
     module_technology: str = "crystalline_silicon"
-    maximum_voltage: float = 1000  # [V]
     absorption_coefficient: float = 0.7
     emission_coefficient: float = 0.85
     specific_module_heat_capacity: float = 900  # [J / (kg * K)]
@@ -140,8 +139,8 @@ class PhotovoltaicModuleModel:
 
     @property
     def simulation_parameters(self) -> dict:
-        """All dataclass fields plus bp_folder pointing to output_folder."""
-        return asdict(self) | {"bp_folder": self.output_folder}
+        """All dataclass fields plus pv_module, which includes the PVDET1-generated .bp file."""
+        return asdict(self) | {"pv_module": f"i '{self.output_folder / f'pv{self.pv_id}.bp'}'"}
 
     @property
     def dmpp_dt(self) -> float:
@@ -312,14 +311,9 @@ class PhotovoltaicModuleModel:
             self.specific_module_heat_capacity,
             self.noct,
             int(True),  # overwrite existing .bp file
-            int(False),  # don't generate custom module info file
-            self.maximum_voltage,
-            self.width,
-            self.height,
             f"pv{self.pv_id}",
             str(self.output_folder),
-            self.manufacturer_name,
             self.name,
+            self.manufacturer_name,
             self.module_technology,
-            str(self.output_folder / "module_info.dat"),  # unused (param 20 = False)
         ]

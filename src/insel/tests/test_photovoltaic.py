@@ -1,4 +1,5 @@
 import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -95,6 +96,11 @@ class PhotovoltaicModuleChecks:
 
     def test_bp_file_is_created(self):
         self.assertTrue((self.tmp / f"pv{self.module.pv_id}.bp").exists())
+
+    def test_bp_file_header(self):
+        header = (self.tmp / f"pv{self.module.pv_id}.bp").read_text(encoding="utf-8", errors="replace")
+        self.assertRegex(header, rf"% Module +{re.escape(self.module.name)}\n")
+        self.assertRegex(header, rf"% Manufacturer +{re.escape(self.module.manufacturer_name)}\n")
 
     def test_simulated_mpp(self):
         self.assertAlmostEqual(self.module.simulated_mpp(), self.module.mpp,

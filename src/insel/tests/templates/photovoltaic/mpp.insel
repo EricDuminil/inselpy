@@ -15,7 +15,7 @@ s 3	TOL 5.1
 s 4	$current||PVI$ 3.1 1.1 2.1
 p 4
 	0
-	i '$bp_folder$/pv$pv_id$.bp'
+	$pv_module$
 
 s 5	MPP 4.1
 p 5
