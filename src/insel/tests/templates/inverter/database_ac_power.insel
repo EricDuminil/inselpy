@@ -1,0 +1,11 @@
+s 1	CONST
+p 1
+	$dc_power||1000$
+
+s 2	IVP 1.1
+p 2
+	'$inverter$'
+
+s 3	SCREEN 2.1 2.2
+p 3
+	'*'

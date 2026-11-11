@@ -328,6 +328,31 @@ class TestTemplates(CustomAssertions):
             InselError, "not found in the PV module database", insel.template, "photovoltaic/i_sc", pv_module="'pv999999'"
         )
 
+    SB_5000 = "SMA America: SB50-1SP-US-41 {240V}"
+
+    def test_inverter_database(self):
+        # Fitted on the Sandia model: 463.89 W at 500 W DC, 2527.58 W at 2600 W DC
+        ac_power, efficiency = insel.template("inverter/database_ac_power", inverter=self.SB_5000, dc_power=500)
+        self.assertAlmostEqual(ac_power, 463.89, delta=0.1)
+        self.assertAlmostEqual(efficiency, ac_power / 500, places=5)
+        ac_power, _ = insel.template("inverter/database_ac_power", inverter=self.SB_5000, dc_power=2600)
+        self.assertAlmostEqual(ac_power, 2527.58, delta=0.1)
+        # Clipped at the rated AC power
+        ac_power, _ = insel.template("inverter/database_ac_power", inverter=self.SB_5000, dc_power=6000)
+        self.assertAlmostEqual(ac_power, 5000, places=3)
+
+    def test_legacy_inverter_database(self):
+        ac_power, _ = insel.template("inverter/database_ac_power", inverter="iv0618", dc_power=2000)
+        self.assertAlmostEqual(ac_power, 1924.91, delta=0.01)
+        # As saved by older VSEit models
+        ac_power, _ = insel.template("inverter/database_ac_power", inverter="0618", dc_power=2000)
+        self.assertAlmostEqual(ac_power, 1924.91, delta=0.01)
+
+    def test_unknown_inverter(self):
+        self.assertRaisesRegex(
+            InselError, "not found in the inverter database", insel.template, "inverter/database_ac_power", inverter="iv9999"
+        )
+
     def test_sunpower_uoc(self):
         # Missing pv_module. STC by default
         self.assertRaises(AttributeError, insel.template, "photovoltaic/u_oc")
