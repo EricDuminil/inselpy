@@ -27,6 +27,16 @@ class TestExistingModel(CustomAssertions):
     def test_screen1g(self):
         self.compareLists(insel.run('templates/io/screen1g.insel'), [])
 
+    def test_screen_pretty_print(self):
+        output = insel.raw_run('templates/io/pretty_print.insel').splitlines()[3:-1]
+        expected = (SCRIPT_DIR / 'data' / 'pretty_print.txt').read_text().splitlines()
+        self.assertEqual(output, expected)
+
+    def test_screen_pretty_print_48_widest_columns(self):
+        line = insel.raw_run('templates/io/pretty_print_48_columns.insel').splitlines()[3]
+        self.assertEqual(len(line), 48 * 21)
+        self.assertEqual(line.split(), ['-1.797693e+308'] * 48)
+
     def test_add_negative_inputs(self):
         # Little known feature. Could be deleted.
         self.assertEqual(insel.template('add_negative_inputs.insel'), -8)
