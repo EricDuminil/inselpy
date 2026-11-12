@@ -2,8 +2,10 @@
 B 1 DO
 P 1 -6 7.5 0.5
 
-B 2 EXPRESSION 1.1
-P 2 '10^x'
+B 2 EXPG 10 1.1
+
+s 10 CONST
+p 10 10
 
 B 3 NAN
 
