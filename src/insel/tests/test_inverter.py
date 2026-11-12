@@ -11,23 +11,23 @@ from .custom_assertions import CustomAssertions
 os.chdir(SCRIPT_DIR)
 
 # Deye SUN600G3-EU-230 — micro-inverter, real-world example
-DEYE_SUN600 = dict(
-    manufacturer_name="Deye",
-    name="SUN600G3-EU-230",
-    nominal_power=600,
-    eta_max=0.965,
-    eta_euro=0.95,
-)
+DEYE_SUN600 = {
+    "manufacturer_name": "Deye",
+    "name": "SUN600G3-EU-230",
+    "nominal_power": 600,
+    "eta_max": 0.965,
+    "eta_euro": 0.95,
+}
 
 # Fronius Symo 10k — real-world example
-FRONIUS_SYMO = dict(
-    manufacturer_name="Fronius",
-    name="Symo 10k",
-    nominal_power=10000,
-    p_for_eta_max=0.50,
-    eta_max=0.982,
-    eta_euro=0.979
-)
+FRONIUS_SYMO = {
+    "manufacturer_name": "Fronius",
+    "name": "Symo 10k",
+    "nominal_power": 10000,
+    "p_for_eta_max": 0.50,
+    "eta_max": 0.982,
+    "eta_euro": 0.979
+}
 
 
 class InverterChecks:
