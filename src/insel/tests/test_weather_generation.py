@@ -214,7 +214,7 @@ class TestGengtPhysicalBounds(CustomAssertions):
     longitudes and timezones. A wrong longitude or timezone convention
     would show up as irradiance during the night."""
 
-    def one_year(self, site):
+    def one_year(self, site, **options):
         return insel.template(
             "weather/gengt_one_year",
             block="GENGT2",
@@ -224,10 +224,11 @@ class TestGengtPhysicalBounds(CustomAssertions):
             timezone=site.timezone,
             block_longitude=site.longitude,
             block_timezone=site.timezone,
+            **options,
         )
 
-    def assertWithinBounds(self, site):
-        table = self.one_year(site)
+    def assertWithinBounds(self, site, **options):
+        table = self.one_year(site, **options)
         self.assertEqual(len(table), 8760)
         for hour, (month, g, t, rh, elevation, t_month) in enumerate(table):
             where = f"{site.location}, hour {hour}"
@@ -255,6 +256,13 @@ class TestGengtPhysicalBounds(CustomAssertions):
         for site in HIGH_LATITUDE_SITES:
             with self.subTest(site=site.location):
                 self.assertWithinBounds(site)
+
+    def test_bounds_with_year_to_year_variability(self):
+        # Until 2026-11, the midnight temperature in DAYTEMP could drift away
+        # for days after a month change, e.g. +20 °C in November in Inuvik.
+        for site in SITES + HIGH_LATITUDE_SITES:
+            with self.subTest(site=site.location):
+                self.assertWithinBounds(site, y2y=0.3)
 
 
 class TestGengtConventions(CustomAssertions):
