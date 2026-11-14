@@ -5,11 +5,13 @@ from pathlib import Path
 from .insel import Insel
 from .insel_error import InselError
 
+logger = logging.getLogger(__name__)
+
 Row = list[float]
 Table = list[float | Row]
 
 
-class Model(object):
+class Model:
     """Abstract class
 
     describes a runnable INSEL model. Its content can be generated dynamically,
@@ -28,7 +30,7 @@ class Model(object):
         Insel.last_raw_output = raw
         problem: str
         for problem in Insel.warning_pattern.findall(raw):
-            logging.warning("INSEL : %s", problem)
+            logger.warning("INSEL : %s", problem)
             self.warnings.append(problem)
         match = Insel.normal_run_pattern.search(raw)
         if match:

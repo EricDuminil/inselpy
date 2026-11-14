@@ -3,6 +3,7 @@ import platform
 import re
 import shutil
 from pathlib import Path
+from typing import ClassVar
 
 # Models can return:
 #  1
@@ -20,7 +21,7 @@ def get_config() -> dict[str, str | Path]:
     default_configs = {
         "linux": {"dirname": "/usr/local/insel/", "command": "insel", "plot_path": Path.home() / ".insel_8_3" / "tmp"},
         "windows": {
-            "dirname": Path(os.getenv("ProgramFiles", "")) / "insel",
+            "dirname": Path(os.getenv("PROGRAMFILES", "")) / "insel",
             "plot_path": Path(os.getenv("APPDATA", "")) / "INSEL_8_3" / "tmp",
             "command": "insel.exe",
         },
@@ -30,7 +31,7 @@ def get_config() -> dict[str, str | Path]:
     return default_configs[system]
 
 
-class Insel(object):
+class Insel:
     """Utility class, containing config, warnings and outputs"""
 
     calls: int = 0
@@ -42,9 +43,9 @@ class Insel(object):
         # If insel is not in PATH, use absolute path.
         command = dirname / command
     extension = ".insel"
-    normal_run_pattern = re.compile(r"Running insel [\d\w \.\-]+ \.\.\.\s+([^\*]*)Normal end of run", re.I | re.DOTALL)
-    warning_pattern = re.compile(r"^[EFW]\d{5}.*?$", re.M)
-    ignore_pattern = re.compile(r"^Writing parameters to file|Another example of ignored line", re.I)
+    normal_run_pattern = re.compile(r"Running insel [\d\w \.\-]+ \.\.\.\s+([^\*]*)Normal end of run", re.IGNORECASE | re.DOTALL)
+    warning_pattern = re.compile(r"^[EFW]\d{5}.*?$", re.MULTILINE)
+    ignore_pattern = re.compile(r"^Writing parameters to file|Another example of ignored line", re.IGNORECASE)
     # Contains warnings during last execution. Might be convenient for testing. Not thread-safe!
-    last_warnings: list[str] = []
+    last_warnings: ClassVar[list[str]] = []
     last_raw_output: str | None = None

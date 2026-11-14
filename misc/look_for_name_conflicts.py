@@ -6,6 +6,7 @@
 import subprocess
 from collections import defaultdict
 from pathlib import Path
+
 from insel.insel import Insel
 
 symbols = defaultdict(set)

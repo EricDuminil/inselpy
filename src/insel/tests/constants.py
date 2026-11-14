@@ -1,9 +1,8 @@
-import platform
 import contextlib
 import logging
 import os
+import platform
 from pathlib import Path
-import insel
 
 logging.basicConfig(level=logging.ERROR)
 

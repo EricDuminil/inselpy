@@ -8,7 +8,6 @@ import datetime as dt
 import math
 import os
 import statistics
-import unittest
 from dataclasses import dataclass
 
 import insel

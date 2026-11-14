@@ -1,8 +1,10 @@
 import os
 from pathlib import Path
+
 import insel
-from .custom_assertions import CustomAssertions
+
 from .constants import SCRIPT_DIR
+from .custom_assertions import CustomAssertions
 
 os.chdir(SCRIPT_DIR)
 

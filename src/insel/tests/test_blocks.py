@@ -1,4 +1,3 @@
-# coding=utf8
 import math
 import os
 import tempfile
@@ -360,7 +359,7 @@ class TestBlock(CustomAssertions):
             delete=False,
         ) as f:
             temp_path = f.name
-            f.write(f"# Year Month Day DayOfWeek(Monday 1, Sunday 7)\n")
+            f.write("# Year Month Day DayOfWeek(Monday 1, Sunday 7)\n")
             for year in years:
                 jan_1st = datetime(year, 1, 1)
                 for i in range(1, 366):

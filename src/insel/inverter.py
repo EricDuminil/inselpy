@@ -195,7 +195,7 @@ class Inverter:
             from rich.console import Console
             from rich.table import Table
 
-            table = Table(title=" ".join([self.manufacturer_name, self.name]))
+            table = Table(title=f"{self.manufacturer_name} {self.name}")
             table.add_column("Value", justify="left", no_wrap=True)
             table.add_column("Simulated", justify="right")
             table.add_column("Unit", justify="left")
@@ -258,7 +258,7 @@ class Inverter:
         p_self, v_loss, r_loss = EtaCurve.find_params(
             p_max, self.eta_max, self.eta_euro
         )
-        return dict(p_self=p_self, v_loss=v_loss, r_loss=r_loss)
+        return {"p_self": p_self, "v_loss": v_loss, "r_loss": r_loss}
 
     def _simulated_p_for_eta_max(self, p_max: float) -> float:
         params = self._find_params(p_max)

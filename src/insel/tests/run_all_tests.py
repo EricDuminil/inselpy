@@ -10,6 +10,7 @@ while `python test_insel.py` might fail.
 """
 import unittest
 from pathlib import Path
+
 SRC_DIR = Path(__file__).resolve().parent.parent.parent
 
 

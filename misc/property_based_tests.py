@@ -1,7 +1,11 @@
-from hypothesis import example, given, strategies as st # pip install hypothesis
-import unittest
 import math
+import unittest
+
+from hypothesis import given  # pip install hypothesis
+from hypothesis import strategies as st
+
 import insel
+
 
 class TestInsel(unittest.TestCase):
     """

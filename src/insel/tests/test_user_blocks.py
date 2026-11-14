@@ -1,5 +1,5 @@
-# coding=utf8
 import insel
+
 from .custom_assertions import CustomAssertions
 
 

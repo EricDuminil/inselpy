@@ -1,9 +1,10 @@
-# coding=utf8
 from pathlib import Path
+
 import insel
 from insel import Insel, InselError
-from .custom_assertions import CustomAssertions
+
 from .constants import SCRIPT_DIR, cwd
+from .custom_assertions import CustomAssertions
 
 
 class TestExistingModel(CustomAssertions):
