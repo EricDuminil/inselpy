@@ -1,9 +1,11 @@
 import os
+import time
+import unittest
 from pathlib import Path
 
 import insel
 
-from .constants import SCRIPT_DIR
+from .constants import IS_WINDOWS, SCRIPT_DIR
 from .custom_assertions import CustomAssertions
 
 os.chdir(SCRIPT_DIR)
@@ -27,3 +29,12 @@ class TestBasicPlots(CustomAssertions):
         self.assertTrue(txt_output.exists(), f"{txt_output} should have been written")
         self.assertTrue(data_file_1.exists(), f"{data_file_1} should have been written")
         self.assertTrue(data_file_2.exists(), f"{data_file_2} should have been written")
+
+    @unittest.skipIf(IS_WINDOWS, "WinExec neither waits for gnuplot nor captures its output")
+    def test_plots_run_in_parallel_and_show_gnuplot_output(self):
+        start = time.monotonic()
+        raw = insel.raw_run('templates/plots/parallel_plots.insel')
+        elapsed = time.monotonic() - start
+        self.assertLess(elapsed, 3.5, "Each script pauses 2s, they shouldn't run one after the other")
+        before_end = raw.split("Normal end of run")[0]
+        self.assertEqual(before_end.count("Plot finished"), 2, raw)
