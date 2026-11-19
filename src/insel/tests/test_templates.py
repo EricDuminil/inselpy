@@ -496,11 +496,21 @@ class TestTemplates(CustomAssertions):
     def test_read_missing_file(self):
         self.assertRaisesRegex(
             InselError,
-            "(?m)^F05029 Block 00001: Cannot open file: .*not_here$",
+            r"(?m)^F05029 Block 00001: Cannot open file: not_here \(also tried .+not_here\)$",
             insel.template,
             "io/not_here",
         )
         self.assertRegex(Insel.last_raw_output, "1 errors?, 0 warnings?")
+
+    def test_read_missing_absolute_file(self):
+        filename = r"S:\missing\file.dat" if IS_WINDOWS else "/not/here.dat"
+        self.assertRaisesRegex(
+            InselError,
+            rf"(?m)^F05029 Block 00001: Cannot open file: {re.escape(filename)}$",
+            insel.block,
+            "read",
+            parameters=[1, 0, filename, "*"],
+        )
 
     def test_read_too_many_lines(self):
         fourfivesix = insel.template("io/read_simple_file", ext="dat", lines=5)
