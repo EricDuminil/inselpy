@@ -49,6 +49,7 @@ class TestBasicPlots(CustomAssertions):
         before_end = raw.split("Normal end of run")[0]
         self.assertEqual(before_end.count("Plot finished"), 2, raw)
 
+    @unittest.skipIf(IS_WINDOWS, "wgnuplot needs a display, which the WINE test container doesn't have")
     def test_plot_blocks_pass_their_data_file_to_gnuplot(self):
         reports = [insel.Insel.plot_path / f"insel{suffix}.gpl.txt" for suffix in ("", "2")]
         for report in reports:
