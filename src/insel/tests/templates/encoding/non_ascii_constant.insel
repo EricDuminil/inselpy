@@ -1,0 +1,11 @@
+% Constant names may contain non-ASCII characters
+C Täst 21
+C größe_€ 2
+s 1 MUL  2.1 3.1
+s 2 CONST
+p 2 Täst
+s 3 CONST
+p 3 größe_€
+s 4 SCREEN  1.1
+p 4
+    '*'

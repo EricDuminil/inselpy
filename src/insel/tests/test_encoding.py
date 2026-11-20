@@ -22,6 +22,9 @@ class TestModelsWithDifferentEncoding(CustomAssertions):
         template = insel.Template("encoding/ä_tïm€ß_b", a=3, b=2)
         self.assertEqual(template.run(), 6)
 
+    def test_non_ascii_constant_name(self):
+        self.assertEqual(insel.run("templates/encoding/non_ascii_constant.insel"), 42)
+
     def test_space_in_template_name(self):
         template = insel.Template("encoding/space in folder/a times b", a=617, b=2)
         self.assertEqual(template.run(), 1234)
