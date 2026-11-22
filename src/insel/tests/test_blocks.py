@@ -57,6 +57,7 @@ class TestBlock(CustomAssertions):
             "EVAPH",
             "HXCH",
             "STURB",
+            "FITLLS",
         ]
         for important_block in IMPORTANT_BLOCKS:
             self.assertTrue(
