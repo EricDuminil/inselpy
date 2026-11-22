@@ -171,6 +171,12 @@ class TestTemplates(CustomAssertions):
         self.assertAlmostEqual(c1, expected_c1, delta=1e-6 * expected_c1)
         self.assertAlmostEqual(c0, gf_25 - expected_c1 * 298.15, delta=1e-6)
 
+    def test_onoff_controller_keeps_state_in_dead_band(self):
+        rows = insel.template("controllers/onoff")
+        self.compareLists([t for t, _ in rows], [25, 15, 25, 35, 25], places=6)
+        # Starts off, on below 20 degC, off above 30 degC, state kept in between
+        self.assertEqual([m for _, m in rows], [0.5, 2, 2, 0.5, 0.5])
+
     def test_empty_if(self):
         self.assertEqual(insel.template("empty_if"), [])
 

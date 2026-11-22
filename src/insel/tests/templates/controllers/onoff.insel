@@ -1,0 +1,15 @@
+% Temperatures 25, 15, 25, 35, 25 degC; set point 20 degC, dead band 10 K
+S 1 DO
+P 1 1 5 1
+S 2 POLYN 1.1
+P 2 1 -90 90
+S 3 SIN 2.1
+P 3 0
+S 4 POLYN 3.1
+P 4 1 25 -10
+B 5 CONST
+P 5 2
+S 6 UB2PCON2 4.1 5.1
+P 6 20 10 0.5
+S 7 SCREEN 4.1 6.1
+P 7 '*'
