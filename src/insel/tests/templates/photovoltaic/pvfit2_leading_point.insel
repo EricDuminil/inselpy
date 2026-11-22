@@ -1,0 +1,14 @@
+% One point at -0.1 V before the first I-V curve, then a curve from 0 V
+S 1 DO
+P 1 0 7 1
+S 2 POLYN 1.1
+P 2 1 -0.1 0.1
+S 3 POLYN 2.1
+P 3 2 5 -0.5 -2
+B 4 CONST
+P 4 1000
+B 5 CONST
+P 5 25
+S 6 PVFIT2 4.1 5.1 2.1 3.1
+P 6 0 1 1 0.015625 0.015625 0 5.0E-4 0 0.2246E-3 0 0 1 1 0.7 0.85 900 47 1
+    'pvfit2' 'PATH' 'pvfit2' 'Manufacturer' 'crystalline'

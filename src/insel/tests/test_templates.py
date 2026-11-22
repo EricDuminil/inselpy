@@ -127,6 +127,56 @@ class TestTemplatesWithConstants(CustomAssertions):
 
 
 class TestTemplates(CustomAssertions):
+    def test_dyndgl_zone_2_starts_at_initial_temperature(self):
+        # First step: zone 1 starts at 20 degC, coupled to ambient (20) and zone 2 (16) with tau = 5 h
+        zone_1 = insel.template("buildings/dyndgl")[-1]
+        self.assertAlmostEqual(zone_1, 20 * math.exp(-0.2) + 0.2 * (20 + 16) / 2, places=4)
+
+    def test_wall_with_short_time_step(self):
+        steps = insel.template("buildings/wall_short_step")
+        self.assertEqual([t for t, _, _ in steps], [0, 3600, 3601])
+        for _, surface, inside in steps:
+            self.assertAlmostEqual(surface, 22, places=4)
+            self.assertAlmostEqual(inside, 22, places=4)
+
+    def test_wall_position_outside(self):
+        steps = insel.template("buildings/wall_short_step", x=1)
+        for _, _, outside in steps:
+            self.assertNaN(outside)
+
+    def test_pvfit2_ignores_points_before_first_curve(self):
+        template = Path("templates/photovoltaic/pvfit2_leading_point.insel").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "pvfit2.insel"
+            model.write_text(template.replace("PATH", tmp + os.sep))
+            output = insel.raw_run(str(model))
+            self.assertIn("W06032", output)
+            self.assertTrue((Path(tmp) / "pvfit2.bp").exists())
+
+    def test_pvfit2_linear_regression_of_c0_c1(self):
+        # Two I-V curves, Isc = 5 A at 25 degC and 5.5 A at 50 degC, cell area 0.015625 m2, G = 1000 W/m2
+        template = Path("templates/photovoltaic/pvfit2_c1.insel").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp) / "iv.dat"
+            rows = [(1000, t, v / 10, isc - 2 * (v / 10) ** 2) for t, isc in ((25, 5.0), (50, 5.5)) for v in range(6)]
+            data.write_text("\n".join(" ".join(str(x) for x in row) for row in rows) + "\n")
+            model = Path(tmp) / "pvfit2.insel"
+            model.write_text(template.replace("DATA", str(data)).replace("PATH", tmp + os.sep))
+            insel.raw_run(str(model))
+            bp = (Path(tmp) / "pvfit2.bp").read_text()
+        c0 = float(re.search(r"(\S+) +% Short-circuit current parameter C_0", bp).group(1))
+        c1 = float(re.search(r"(\S+) +% Isc temperature coefficient", bp).group(1))
+        gf_25, gf_50 = 5.0 / 0.015625 / 1000, 5.5 / 0.015625 / 1000
+        expected_c1 = (gf_50 - gf_25) / 25
+        self.assertAlmostEqual(c1, expected_c1, delta=1e-6 * expected_c1)
+        self.assertAlmostEqual(c0, gf_25 - expected_c1 * 298.15, delta=1e-6)
+
+    def test_onoff_controller_keeps_state_in_dead_band(self):
+        rows = insel.template("controllers/onoff")
+        self.compareLists([t for t, _ in rows], [25, 15, 25, 35, 25], places=6)
+        # Starts off, on below 20 degC, off above 30 degC, state kept in between
+        self.assertEqual([m for _, m in rows], [0.5, 2, 2, 0.5, 0.5])
+
     def test_empty_if(self):
         self.assertEqual(insel.template("empty_if"), [])
 
