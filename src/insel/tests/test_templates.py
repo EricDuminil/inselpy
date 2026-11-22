@@ -127,6 +127,11 @@ class TestTemplatesWithConstants(CustomAssertions):
 
 
 class TestTemplates(CustomAssertions):
+    def test_dyndgl_zone_2_starts_at_initial_temperature(self):
+        # First step: zone 1 starts at 20 degC, coupled to ambient (20) and zone 2 (16) with tau = 5 h
+        zone_1 = insel.template("buildings/dyndgl")[-1]
+        self.assertAlmostEqual(zone_1, 20 * math.exp(-0.2) + 0.2 * (20 + 16) / 2, places=4)
+
     def test_empty_if(self):
         self.assertEqual(insel.template("empty_if"), [])
 

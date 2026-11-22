@@ -1,0 +1,20 @@
+% Two zones without gains or heating, ambient at 20 degC, three hourly steps
+S 1 DO
+P 1 0 7200 3600
+B 10 CONST
+P 10 0
+B 11 CONST
+P 11 20
+B 12 CONST
+P 12 1
+B 13 CONST
+P 13 10
+B 14 CONST
+P 14 100
+S 2 DYNDGL 1.1 11.1 10.1 10.1 10.1 10.1 10.1
+     12.1 13.1 10.1 10.1 10.1 10.1 10.1 14.1 10.1 10.1
+     12.1 13.1 10.1 10.1 10.1 10.1 10.1 14.1 10.1 10.1
+     12.1 10.1 10.1 10.1 10.1
+P 2 1 1 20 20 10
+S 3 SCREEN 2.3
+P 3 '*'
