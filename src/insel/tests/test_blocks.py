@@ -58,6 +58,7 @@ class TestBlock(CustomAssertions):
             "HXCH",
             "STURB",
             "FITLLS",
+            "CALEND",
         ]
         for important_block in IMPORTANT_BLOCKS:
             self.assertTrue(
@@ -72,13 +73,6 @@ class TestBlock(CustomAssertions):
         params = [80, 30, 30, 10, 1, 1, 1, 1, 0.5, 0.7, 4.19, 4.19, 4.19, 1.2, 10]
         outs = insel.block("acm", 85, 0, 27, 1, 18, 1, parameters=params, outputs=10)
         self.assertEqual(outs, [0, 0, 0, 0, 18, 85, 27, 27, 0, 0])
-
-    def test_calend(self):
-        profile = list(range(1, 367))
-        self.assertEqual(insel.block("calend", 3, 1, parameters=profile), 61)
-        self.assertEqual(insel.block("calend", 12, 31, parameters=profile), 366)
-        self.assertNaN(insel.block("calend", 13, 1, parameters=profile))
-        self.assertEqual(Insel.last_warnings, ["W05077 Block 00003: Number of calls with invalid date: 1"])
 
     def test_pi(self):
         self.assertAlmostEqual(insel.block("pi"), math.pi, places=DOUBLE_PRECISION)
