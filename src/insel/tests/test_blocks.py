@@ -59,6 +59,7 @@ class TestBlock(CustomAssertions):
             "STURB",
             "FITLLS",
             "CALEND",
+            "HPREFP",
         ]
         for important_block in IMPORTANT_BLOCKS:
             self.assertTrue(
