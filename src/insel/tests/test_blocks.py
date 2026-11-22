@@ -59,6 +59,7 @@ class TestBlock(CustomAssertions):
             "STURB",
             "FITLLS",
             "CALEND",
+            "HPREFP",
         ]
         for important_block in IMPORTANT_BLOCKS:
             self.assertTrue(
@@ -67,6 +68,15 @@ class TestBlock(CustomAssertions):
             )
         for deleted_block in deleted_blocks:
             self.assertFalse(deleted_block in blocks, f"{deleted_block} should have been deleted.")
+
+    def test_room_layout(self):
+        # Inputs: time, power, ventilation temperature and rate, min/max set points, one surface temperature per wall
+        one_wall = insel.block("room", 0, 0, 20, 0, 15, 25, 20, parameters=[50, 20, 1, 10, 3], outputs=4)
+        self.compareLists(one_wall, [20, 0, 0, 0], places=6)
+        walls = 20
+        params = [50, 20, walls] + [10, 3] * walls
+        outs = insel.block("room", 0, 0, 20, 0, 15, 25, *[20] * walls, parameters=params, outputs=3 + walls)
+        self.assertEqual(len(outs), 3 + walls)
 
     def test_acm_off(self):
         # No mass flow in the generator circuit: the absorption chiller is off
