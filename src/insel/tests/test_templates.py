@@ -144,6 +144,15 @@ class TestTemplates(CustomAssertions):
         for _, _, outside in steps:
             self.assertNaN(outside)
 
+    def test_pvfit2_ignores_points_before_first_curve(self):
+        template = Path("templates/photovoltaic/pvfit2_leading_point.insel").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "pvfit2.insel"
+            model.write_text(template.replace("PATH", tmp + os.sep))
+            output = insel.raw_run(str(model))
+            self.assertIn("W06032", output)
+            self.assertTrue((Path(tmp) / "pvfit2.bp").exists())
+
     def test_empty_if(self):
         self.assertEqual(insel.template("empty_if"), [])
 
