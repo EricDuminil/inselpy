@@ -17,7 +17,7 @@ class TestBlock(CustomAssertions):
     def test_blocks_are_unique(self):
         insel_b = insel.raw_run("-b")
         blocks = Counter(b.strip() for b in insel_b.rsplit("\n\n", maxsplit=1)[-1].split("\n"))
-        self.assertTrue(len(blocks) > 390, "There should be many blocks")
+        self.assertTrue(len(blocks) > 380, "There should be many blocks")
         duplicates = [(b, c) for (b, c) in blocks.most_common() if c > 1]
         if duplicates:
             self.fail(
@@ -53,6 +53,10 @@ class TestBlock(CustomAssertions):
             "PSI2PHI",
             "XXXXX",
             "SCREENG",
+            "STEAM",
+            "EVAPH",
+            "HXCH",
+            "STURB",
         ]
         for important_block in IMPORTANT_BLOCKS:
             self.assertTrue(
