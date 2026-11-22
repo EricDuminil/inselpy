@@ -66,6 +66,13 @@ class TestBlock(CustomAssertions):
         for deleted_block in deleted_blocks:
             self.assertFalse(deleted_block in blocks, f"{deleted_block} should have been deleted.")
 
+    def test_calend(self):
+        profile = list(range(1, 367))
+        self.assertEqual(insel.block("calend", 3, 1, parameters=profile), 61)
+        self.assertEqual(insel.block("calend", 12, 31, parameters=profile), 366)
+        self.assertNaN(insel.block("calend", 13, 1, parameters=profile))
+        self.assertEqual(Insel.last_warnings, ["W05077 Block 00003: Number of calls with invalid date: 1"])
+
     def test_pi(self):
         self.assertAlmostEqual(insel.block("pi"), math.pi, places=DOUBLE_PRECISION)
 
