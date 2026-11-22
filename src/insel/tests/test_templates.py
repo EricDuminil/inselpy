@@ -132,6 +132,18 @@ class TestTemplates(CustomAssertions):
         zone_1 = insel.template("buildings/dyndgl")[-1]
         self.assertAlmostEqual(zone_1, 20 * math.exp(-0.2) + 0.2 * (20 + 16) / 2, places=4)
 
+    def test_wall_with_short_time_step(self):
+        steps = insel.template("buildings/wall_short_step")
+        self.assertEqual([t for t, _, _ in steps], [0, 3600, 3601])
+        for _, surface, inside in steps:
+            self.assertAlmostEqual(surface, 22, places=4)
+            self.assertAlmostEqual(inside, 22, places=4)
+
+    def test_wall_position_outside(self):
+        steps = insel.template("buildings/wall_short_step", x=1)
+        for _, _, outside in steps:
+            self.assertNaN(outside)
+
     def test_empty_if(self):
         self.assertEqual(insel.template("empty_if"), [])
 
