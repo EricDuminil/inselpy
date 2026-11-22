@@ -1,0 +1,8 @@
+% PVFIT2 fits C0 and C1 (PARAMS 8 and 9 = 0) from I-V curves in DATA
+S 1 DO
+P 1 1 12 1
+S 2 READ
+P 2 4 0 'DATA' '*'
+S 3 PVFIT2 2.1 2.2 2.3 2.4
+P 3 0 1 1 0.015625 0.015625 0 5.0E-4 0 0 0 0 1 1 0.7 0.85 900 47 1
+    'pvfit2' 'PATH' 'pvfit2' 'Manufacturer' 'crystalline'
