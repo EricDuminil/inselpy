@@ -526,8 +526,6 @@ class TestTemplates(CustomAssertions):
         )
 
     def test_write_block_fails_if_read_only(self):
-        if IS_WINDOWS:
-            self.skipTest("Docker tests for Windows are run as root, and ignore file permissions")
         with tempfile.TemporaryDirectory() as tmpdirname:
             dat_file = Path(tmpdirname) / "read_only.dat"
             # Create read-only temp file:
