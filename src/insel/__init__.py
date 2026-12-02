@@ -13,7 +13,7 @@ from .photovoltaic import PhotovoltaicModuleModel as PhotovoltaicModuleModel
 from .plot import Plot
 from .template import Template
 
-__version__ = "0.1.5"
+__version__ = "0.1.6"
 
 
 def block(name: str, *inputs: float, parameters: Sequence[Parameter] = [], outputs: int = 1):
