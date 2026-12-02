@@ -38,6 +38,23 @@ class TestBasicTemplates(CustomAssertions):
         self.assertEqual(6, insel.template("array_parameters", x=[1, 2, 3]))
         self.assertEqual(6, insel.template("array_parameters", x={0: 1, 1: 3, 2: 2}))
 
+    def test_disable_every_gnuplot_file(self):
+        content = """s 1 PLOT 2.1
+p 1 'insel.gnu'
+B 2 PLOTP 2.1
+P 2 'advanced_plot_11.gnu'
+B 3 PLOTPMC
+   22.1
+P 3
+    './my_plot.plot' % Gnuplot file name
+B 4 WRITE 2.1
+P 4 'not_a_plot.gnu'
+"""
+        disabled = insel.Template("a_times_b").disable_gnuplot(content)
+        empty = insel.Template.empty_gnuplot.as_posix()
+        self.assertEqual(3, disabled.count(f"'{empty}'"))
+        self.assertIn("'not_a_plot.gnu'", disabled)
+
 
 class TestTemplatesWithConstants(CustomAssertions):
     def test_tiny_and_huge_constants(self):

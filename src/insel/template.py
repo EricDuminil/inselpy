@@ -37,8 +37,10 @@ class Template(TemporaryModel):
     constants_pattern = re.compile(
         r'^C\s+(\w+)\s+(["\+\-\w \.\']+)(?:% .*)?\n', re.MULTILINE
     )
-    # PLOT and PLOT2 gnuplot filenames
-    gnuplot_pattern = re.compile(r"(?:advanced_plot|insel)\.gnu")
+    # Gnuplot script of PLOT, PLOTP, PLOTPMC and PLOTPM3D blocks: first string after "B n PLOT..." or "S n PLOT..."
+    gnuplot_pattern = re.compile(
+        r"(^[BS]\s+\d+\s+PLOT\w*\b(?:(?!^[BS]\s)[^'])*')([^']*)(?=')", re.MULTILINE | re.IGNORECASE
+    )
     # Will be used to disable gnuplot
     empty_gnuplot = Path(tempfile.gettempdir()) / "empty.gnuplot"
 
@@ -93,9 +95,8 @@ class Template(TemporaryModel):
         return f"C {var_name} {value}\n"
 
     def disable_gnuplot(self, content) -> str:
-        content, count = re.subn(
-            Template.gnuplot_pattern, Template.empty_gnuplot.as_posix(), content
-        )
+        empty = Template.empty_gnuplot.as_posix()
+        content, count = re.subn(Template.gnuplot_pattern, lambda match: match[1] + empty, content)
         if count:
             with open(Template.empty_gnuplot, "w", encoding="utf-8") as tmp_gnuplot:
                 tmp_gnuplot.write("exit\n")
