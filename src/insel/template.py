@@ -90,7 +90,7 @@ class Template(TemporaryModel):
         var_name, default = match_object.groups()
         var_name = var_name.strip()
         value = repr(self.parameters[var_name]) if var_name in self.parameters else default
-        return f"C {var_name} {value}"
+        return f"C {var_name} {value}\n"
 
     def disable_gnuplot(self, content) -> str:
         content, count = re.subn(

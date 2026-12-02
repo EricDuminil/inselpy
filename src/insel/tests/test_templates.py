@@ -60,6 +60,10 @@ class TestTemplatesWithConstants(CustomAssertions):
         self.assertEqual(4, insel.template("constants/x_plus_y.vseit", x=2))
         self.assertEqual(4, insel.template("constants/x_plus_y.vseit", y=3))
 
+    def test_constants_stay_on_their_own_line(self):
+        content = insel.Template("constants/x_plus_y.vseit", x=5).content()
+        self.assertRegex(content, r"(?m)^C x 5\s*\nC y 2\s*\nB 3 CONST")
+
     def test_setting_string_constants_in_vseit(self):
         self.assertListEqual(
             [95, 134, 182, 232, 279, 314, 332, 291, 223, 153, 102, 84],
