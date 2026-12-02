@@ -239,15 +239,15 @@ class PhotovoltaicModuleModel:
         self,
         tty_width: int = 100,
         tty_height: int = 40,
-        plots_folder: Path = Path("plots"),
+        plot_folder: Path = Path("plots"),
     ) -> Path:
         """Render I(V) and P(V) curves at STC to a text file. Requires gnuplot.
 
         Sweeps voltage from 0 to u_max (u_oc at -25 °C, 1000 W/m²) in 0.1 V steps.
         Returns the path of the generated text file.
         """
-        plots_folder = Path(plots_folder)
-        plots_folder.mkdir(exist_ok=True, parents=True)
+        plot_folder = Path(plot_folder).absolute()
+        plot_folder.mkdir(exist_ok=True, parents=True)
         insel.plot(
             _TEMPLATES_DIR / "iv_curve_text",
             u_max=math.ceil(self.u_max / 5) * 5,
@@ -255,10 +255,10 @@ class PhotovoltaicModuleModel:
             p_max=math.ceil(self.p_max / 50) * 50,
             tty_width=tty_width,
             tty_height=tty_height,
-            plots_folder=plots_folder,
+            plot_folder=plot_folder,
             **self.simulation_parameters,
         )
-        return plots_folder / f"iv_curve_{self.pv_id}.txt"
+        return plot_folder / f"iv_curve_{self.pv_id}.txt"
 
     def write_example_vseit(self):
         from .template import Template

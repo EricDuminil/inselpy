@@ -68,7 +68,7 @@ class InverterChecks:
     def test_plot_creates_output_file(self):
         output = self.tmp / f"inverter_eta_curve_{self.inv.inverter_id}.txt"
         output.unlink(missing_ok=True)
-        result = self.inv.plot(plots_folder=self.tmp)
+        result = self.inv.plot(plot_folder=self.tmp)
         self.assertEqual(result, output)
         self.assertTrue(output.exists(), f"{output} should have been written by gnuplot")
         content = output.read_text()

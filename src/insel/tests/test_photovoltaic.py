@@ -152,7 +152,7 @@ class PhotovoltaicModuleChecks:
     def test_plot_creates_output_file(self):
         output = self.tmp / f"iv_curve_{self.module.pv_id}.txt"
         output.unlink(missing_ok=True)
-        self.assertEqual(self.module.plot(plots_folder=self.tmp), output)
+        self.assertEqual(self.module.plot(plot_folder=self.tmp), output)
         self.assertTrue(output.exists())
         self.assertIn(self.module.name, output.read_text())
 

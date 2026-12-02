@@ -158,14 +158,14 @@ class Inverter:
         )
 
     def plot(
-        self, width: int = 100, height: int = 40, plots_folder: Path = Path("plots")
+        self, width: int = 100, height: int = 40, plot_folder: Path = Path("plots")
     ) -> Path:
         """Render the η(DC) efficiency curve to a text file. Requires gnuplot.
 
         Returns the path of the generated text file.
         """
-        plots_folder = Path(plots_folder)
-        plots_folder.mkdir(exist_ok=True, parents=True)
+        plot_folder = Path(plot_folder).absolute()
+        plot_folder.mkdir(exist_ok=True, parents=True)
         insel.plot(
             _TEMPLATES_DIR / "inverter_eta_curve_text",
             manufacturer_name=self.manufacturer_name,
@@ -173,10 +173,10 @@ class Inverter:
             iv_id=self.inverter_id,
             width=width,
             height=height,
-            plots_folder=plots_folder,
+            plot_folder=plot_folder,
             **self.params,
         )
-        return plots_folder / f"inverter_eta_curve_{self.inverter_id}.txt"
+        return plot_folder / f"inverter_eta_curve_{self.inverter_id}.txt"
 
     def report(self):
         """Print a comparison table of specified vs. simulated efficiency values."""
